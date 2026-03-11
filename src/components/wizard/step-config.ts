@@ -34,3 +34,12 @@ const PAAR_STEPS: StepConfig[] = [
 export function getStepsForModus(modus: RechnerModus): StepConfig[] {
   return modus === 'paar' ? PAAR_STEPS : EINZEL_STEPS;
 }
+
+/**
+ * Gibt den numerischen Index eines Steps für den gegebenen Modus zurück.
+ * Gibt -1 zurück wenn die Step-ID nicht gefunden wird.
+ */
+export function getStepIndex(stepId: string, modus: RechnerModus): number {
+  const steps = getStepsForModus(modus);
+  return steps.findIndex((s) => s.id === stepId);
+}

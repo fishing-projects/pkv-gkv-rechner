@@ -4,16 +4,22 @@ export interface UISlice {
   activeResultsTab: number;
   hoveredYear: number | null;
   isMobileNavOpen: boolean;
+  glossaryOpen: boolean;
+  glossaryActiveTerm: string | null;
 
   setActiveResultsTab: (tab: number) => void;
   setHoveredYear: (year: number | null) => void;
   toggleMobileNav: () => void;
+  openGlossary: (term?: string) => void;
+  closeGlossary: () => void;
 }
 
 const initialUIState = {
   activeResultsTab: 0,
   hoveredYear: null as number | null,
   isMobileNavOpen: false,
+  glossaryOpen: false,
+  glossaryActiveTerm: null as string | null,
 };
 
 export const createUISlice: StateCreator<UISlice, [], [], UISlice> = (set) => ({
@@ -29,5 +35,13 @@ export const createUISlice: StateCreator<UISlice, [], [], UISlice> = (set) => ({
 
   toggleMobileNav: () => {
     set((state) => ({ isMobileNavOpen: !state.isMobileNavOpen }));
+  },
+
+  openGlossary: (term?: string) => {
+    set({ glossaryOpen: true, glossaryActiveTerm: term ?? null });
+  },
+
+  closeGlossary: () => {
+    set({ glossaryOpen: false, glossaryActiveTerm: null });
   },
 });
