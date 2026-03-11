@@ -137,6 +137,7 @@ export function getFamilyTriggers(params: {
   }
 
   if (
+    params.partnerVorhanden &&
     params.partnerVersicherung === 'pkv' &&
     params.eigeneVersicherungTendenz === 'gkv'
   ) {
@@ -147,7 +148,7 @@ export function getFamilyTriggers(params: {
     ));
   }
 
-  if (params.heiratGeplant && params.partnerVersicherung === 'gkv') {
+  if (params.heiratGeplant && params.partnerVorhanden && params.partnerVersicherung === 'gkv') {
     triggers.push(t(
       'family-heirat-gkv',
       'info',
