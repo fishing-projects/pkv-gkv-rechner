@@ -36,3 +36,16 @@ export type { TabsProps, TabPanelProps, Tab } from './Tabs';
 
 export { Badge } from './Badge';
 export type { BadgeProps, BadgeVariant } from './Badge';
+
+export { StepIntro } from './StepIntro';
+export type { StepIntroProps } from './StepIntro';
+
+export { EduCard } from './EduCard';
+export type { EduCardProps } from './EduCard';
+
+export { GlossaryTerm } from './GlossaryTerm';
+
+export { GlossaryModal } from './GlossaryModal';
+
+export { ContextualAlert } from './ContextualAlert';
+export type { ContextualAlertProps } from './ContextualAlert';

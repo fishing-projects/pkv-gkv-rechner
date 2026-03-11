@@ -2,6 +2,7 @@ import { AppShell } from './components/layout';
 import { WizardContainer } from './components/wizard/WizardContainer';
 import { ModeSelection } from './components/wizard/ModeSelection';
 import { ResultsDashboard } from './components/results/ResultsDashboard';
+import { GlossaryModal } from './components/ui/GlossaryModal';
 import { useInsuranceStore } from './store';
 import type { RechnerModus } from './types/personal';
 
@@ -37,6 +38,7 @@ function App() {
       ) : (
         <WizardContainer />
       )}
+      <GlossaryModal />
     </AppShell>
   );
 }
