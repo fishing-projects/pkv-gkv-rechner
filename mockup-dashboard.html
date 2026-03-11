@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PKV/GKV Rechner – Ergebnis-Dashboard (Mockup)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .toggle-card.active { border-color: #2563eb; background: #eff6ff; }
+    .toggle-btn { transition: all 0.2s; }
+    .toggle-btn.selected { background: #2563eb; color: white; }
+    .toggle-btn:not(.selected) { background: #f3f4f6; color: #374151; }
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .accordion-content.open { max-height: 2000px; }
+    .chevron { transition: transform 0.3s; }
+    .chevron.rotated { transform: rotate(180deg); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-900">Euer Versicherungsvergleich</h1>
+        <p class="text-sm text-gray-500">Person A (32 J.) &amp; Person B (30 J.) · Berechnung 2026</p>
+      </div>
+      <button class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+        PDF exportieren
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- ═══════════════════════════════════════════════════════
+         BEREICH 1: EMPFEHLUNG
+    ═══════════════════════════════════════════════════════ -->
+    <section class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-6 text-white shadow-lg">
+      <div class="flex items-start gap-4">
+        <div class="text-4xl">✅</div>
+        <div class="flex-1">
+          <p class="text-blue-100 text-sm font-medium uppercase tracking-wide mb-1">Unsere Empfehlung</p>
+          <h2 class="text-2xl font-bold mb-3">Person A → PKV &nbsp;·&nbsp; Person B → GKV</h2>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="bg-white/15 rounded-xl p-3">
+              <p class="text-blue-100 text-xs mb-1">Person A (32, Angestellter, 72.000 €/J.)</p>
+              <p class="text-lg font-bold">Private KV</p>
+              <p class="text-blue-100 text-sm">Debeka Komfort · 389 €/Mon.</p>
+            </div>
+            <div class="bg-white/15 rounded-xl p-3">
+              <p class="text-blue-100 text-xs mb-1">Person B (30, Teilzeit ab 2032, 48.000 €/J.)</p>
+              <p class="text-lg font-bold">Gesetzliche KV</p>
+              <p class="text-blue-100 text-sm">TK · 14,0 % · 336 €/Mon.</p>
+            </div>
+          </div>
+          <div class="bg-white/20 rounded-xl p-4 flex items-center gap-4">
+            <div>
+              <p class="text-blue-100 text-xs">Monatliche Ersparnis vs. beide GKV</p>
+              <p class="text-3xl font-bold">+ 187 €<span class="text-lg font-normal text-blue-200">/Mon.</span></p>
+            </div>
+            <div class="border-l border-white/30 pl-4">
+              <p class="text-blue-100 text-xs">Über 10 Jahre (kumuliert)</p>
+              <p class="text-2xl font-bold">ca. 22.400 €</p>
+            </div>
+            <div class="border-l border-white/30 pl-4">
+              <p class="text-blue-100 text-xs">Gesamt heute (A+B)</p>
+              <p class="text-2xl font-bold">725 €/Mon.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════
+         BEREICH 2: WECHSEL-HEBEL
+    ═══════════════════════════════════════════════════════ -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-gray-900">Kritische Wechselpunkte</h3>
+        <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-medium">3 erkannt</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-4">Zu diesen Zeitpunkten lohnt sich ein Wechsel besonders – probiert aus, wie sich eure Wahl auswirkt:</p>
+
+      <div class="space-y-3" id="toggle-cards">
+
+        <!-- Karte 1: Teilzeit B ab 2032 -->
+        <div class="toggle-card active bg-blue-50 border-2 border-blue-600 rounded-xl p-4" id="card-teilzeit">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full font-medium">2032</span>
+                <span class="text-xs text-gray-500">Person B · Lebensereignis</span>
+              </div>
+              <p class="font-semibold text-gray-900">Person B geht in Teilzeit</p>
+              <p class="text-sm text-gray-600 mt-0.5">Einkommen sinkt auf ~28.000 €/J. → unter JAEG → GKV-Pflicht</p>
+              <div class="mt-3 flex items-center gap-3">
+                <span class="text-xs text-gray-500">Person B ab 2032:</span>
+                <div class="flex rounded-lg overflow-hidden border border-gray-200" id="toggle-teilzeit">
+                  <button onclick="setToggle('teilzeit','gkv')" class="toggle-btn selected text-sm px-3 py-1.5 font-medium" id="teilzeit-gkv">GKV (Pflicht)</button>
+                  <button onclick="setToggle('teilzeit','pkv')" class="toggle-btn text-sm px-3 py-1.5 font-medium" id="teilzeit-pkv">PKV weiter</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-right min-w-[100px]">
+              <p class="text-xs text-gray-500">Auswirkung</p>
+              <p class="text-xl font-bold text-green-600" id="teilzeit-impact">−54 €/Mon.</p>
+              <p class="text-xs text-gray-400 mt-1" id="teilzeit-hint">Einsparung vs. PKV-Beibehalt</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Karte 2: Kind geplant 2028 -->
+        <div class="toggle-card border-2 border-gray-200 bg-white rounded-xl p-4" id="card-kind">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs bg-gray-500 text-white px-2 py-0.5 rounded-full font-medium">2028</span>
+                <span class="text-xs text-gray-500">Familie · Planung</span>
+              </div>
+              <p class="font-semibold text-gray-900">Kind kommt</p>
+              <p class="text-sm text-gray-600 mt-0.5">GKV-Familienversicherung vs. Extra-Beitrag PKV für Kind</p>
+              <div class="mt-3 flex items-center gap-3">
+                <span class="text-xs text-gray-500">Kind versichern via:</span>
+                <div class="flex rounded-lg overflow-hidden border border-gray-200">
+                  <button onclick="setToggle('kind','gkv')" class="toggle-btn selected text-sm px-3 py-1.5 font-medium" id="kind-gkv">GKV (kostenlos)</button>
+                  <button onclick="setToggle('kind','pkv')" class="toggle-btn text-sm px-3 py-1.5 font-medium" id="kind-pkv">PKV Zusatz</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-right min-w-[100px]">
+              <p class="text-xs text-gray-500">Auswirkung</p>
+              <p class="text-xl font-bold text-green-600" id="kind-impact">−0 €/Mon.</p>
+              <p class="text-xs text-gray-400 mt-1" id="kind-hint">Familienvers. kostenlos</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Karte 3: Person A Gehaltssteigerung 2030 -->
+        <div class="toggle-card border-2 border-gray-200 bg-white rounded-xl p-4" id="card-gehalt">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs bg-gray-500 text-white px-2 py-0.5 rounded-full font-medium">2030</span>
+                <span class="text-xs text-gray-500">Person A · Karriere</span>
+              </div>
+              <p class="font-semibold text-gray-900">Person A: Beförderung (90.000 €/J.)</p>
+              <p class="text-sm text-gray-600 mt-0.5">GKV-Höchstbeitrag vs. PKV-Vorteil steigt weiter</p>
+              <div class="mt-3 flex items-center gap-3">
+                <span class="text-xs text-gray-500">Person A bleibt:</span>
+                <div class="flex rounded-lg overflow-hidden border border-gray-200">
+                  <button onclick="setToggle('gehalt','pkv')" class="toggle-btn selected text-sm px-3 py-1.5 font-medium" id="gehalt-pkv">PKV (empfohlen)</button>
+                  <button onclick="setToggle('gehalt','gkv')" class="toggle-btn text-sm px-3 py-1.5 font-medium" id="gehalt-gkv">GKV (Höchstbeitrag)</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-right min-w-[100px]">
+              <p class="text-xs text-gray-500">Auswirkung</p>
+              <p class="text-xl font-bold text-green-600" id="gehalt-impact">+93 €/Mon.</p>
+              <p class="text-xs text-gray-400 mt-1" id="gehalt-hint">PKV günstiger als GKV-Max</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Zusammenfassung der Toggles -->
+      <div class="mt-4 bg-gray-900 text-white rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-gray-400 text-sm">Gewähltes Szenario · Gesamtersparnis vs. beide GKV</p>
+          <p class="text-2xl font-bold mt-1" id="total-saving">+ 187 €/Mon. · 22.400 € über 10 J.</p>
+        </div>
+        <div class="text-3xl">💡</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════
+         BEREICH 4: KURVE (vor Tabelle, prominent)
+    ═══════════════════════════════════════════════════════ -->
+    <section class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-gray-900">Kostenentwicklung über Zeit</h3>
+          <p class="text-sm text-gray-500">Kumulative Gesamtkosten A+B · gewähltes Szenario vs. beide GKV</p>
+        </div>
+        <div class="flex gap-4 text-sm">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span><span class="text-gray-600">Empfehlung</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-gray-400 inline-block"></span><span class="text-gray-600">Beide GKV</span></div>
+        </div>
+      </div>
+      <div class="relative" style="height: 260px">
+        <canvas id="costChart"></canvas>
+      </div>
+      <div class="mt-3 flex gap-6 text-center">
+        <div class="flex-1 bg-blue-50 rounded-lg p-3">
+          <p class="text-xs text-gray-500">Break-Even</p>
+          <p class="font-bold text-blue-700">ab Monat 1</p>
+          <p class="text-xs text-gray-400">sofort günstiger</p>
+        </div>
+        <div class="flex-1 bg-green-50 rounded-lg p-3">
+          <p class="text-xs text-gray-500">Nach 5 Jahren</p>
+          <p class="font-bold text-green-700">−11.220 €</p>
+          <p class="text-xs text-gray-400">Vorteil kumuliert</p>
+        </div>
+        <div class="flex-1 bg-green-50 rounded-lg p-3">
+          <p class="text-xs text-gray-500">Nach 10 Jahren</p>
+          <p class="font-bold text-green-700">−22.440 €</p>
+          <p class="text-xs text-gray-400">Vorteil kumuliert</p>
+        </div>
+        <div class="flex-1 bg-amber-50 rounded-lg p-3">
+          <p class="text-xs text-gray-500">Nach 30 Jahren</p>
+          <p class="font-bold text-amber-700">−67.320 €</p>
+          <p class="text-xs text-gray-400">inkl. Altersrückst.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════
+         BEREICH 3: DETAILTABELLE (aufklappbar)
+    ═══════════════════════════════════════════════════════ -->
+    <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+      <button onclick="toggleAccordion()" class="w-full flex items-center justify-between p-5 text-left hover:bg-gray-50 transition">
+        <div>
+          <h3 class="text-lg font-bold text-gray-900">Alle 4 Konstellationen im Vergleich</h3>
+          <p class="text-sm text-gray-500">Detaillierte Aufschlüsselung · jetzt: beide_gkv als Basiswert</p>
+        </div>
+        <svg class="chevron w-5 h-5 text-gray-400" id="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <div class="accordion-content" id="accordion">
+        <div class="px-5 pb-5">
+
+          <!-- Tabelle -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-gray-100">
+                  <th class="text-left py-2.5 text-gray-500 font-medium">Konstellation</th>
+                  <th class="text-right py-2.5 text-gray-500 font-medium">Person A</th>
+                  <th class="text-right py-2.5 text-gray-500 font-medium">Person B</th>
+                  <th class="text-right py-2.5 text-gray-500 font-medium">Gesamt/Mon.</th>
+                  <th class="text-right py-2.5 text-gray-500 font-medium">vs. beide GKV</th>
+                  <th class="text-center py-2.5 text-gray-500 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50">
+                <!-- Zeile 1: Beide GKV (Basis) -->
+                <tr class="bg-gray-50">
+                  <td class="py-3 font-medium text-gray-700">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-gray-400"></span>
+                      Beide GKV
+                    </span>
+                    <p class="text-xs text-gray-400 font-normal mt-0.5">Referenzwert</p>
+                  </td>
+                  <td class="text-right py-3 font-mono">560 €</td>
+                  <td class="text-right py-3 font-mono">352 €</td>
+                  <td class="text-right py-3 font-mono font-semibold">912 €</td>
+                  <td class="text-right py-3 text-gray-400">—</td>
+                  <td class="text-center py-3">
+                    <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">Basis</span>
+                  </td>
+                </tr>
+                <!-- Zeile 2: A PKV, B GKV (Empfehlung) -->
+                <tr class="bg-blue-50">
+                  <td class="py-3 font-medium text-blue-800">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                      A: PKV · B: GKV
+                    </span>
+                    <p class="text-xs text-blue-400 font-normal mt-0.5">Empfohlene Konstellation</p>
+                  </td>
+                  <td class="text-right py-3 font-mono text-blue-800">389 €</td>
+                  <td class="text-right py-3 font-mono text-blue-800">336 €</td>
+                  <td class="text-right py-3 font-mono font-bold text-blue-800">725 €</td>
+                  <td class="text-right py-3 font-bold text-green-600">−187 €</td>
+                  <td class="text-center py-3">
+                    <span class="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full">✓ Empfehlung</span>
+                  </td>
+                </tr>
+                <!-- Zeile 3: A GKV, B PKV -->
+                <tr>
+                  <td class="py-3 font-medium text-gray-700">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                      A: GKV · B: PKV
+                    </span>
+                    <p class="text-xs text-gray-400 font-normal mt-0.5">Suboptimal (B jung, riskanter)</p>
+                  </td>
+                  <td class="text-right py-3 font-mono">560 €</td>
+                  <td class="text-right py-3 font-mono">298 €</td>
+                  <td class="text-right py-3 font-mono font-semibold">858 €</td>
+                  <td class="text-right py-3 text-green-600">−54 €</td>
+                  <td class="text-center py-3">
+                    <span class="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">Risikoreich</span>
+                  </td>
+                </tr>
+                <!-- Zeile 4: Beide PKV -->
+                <tr>
+                  <td class="py-3 font-medium text-gray-700">
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full bg-red-400"></span>
+                      Beide PKV
+                    </span>
+                    <p class="text-xs text-gray-400 font-normal mt-0.5">B unter JAEG → nicht möglich</p>
+                  </td>
+                  <td class="text-right py-3 font-mono text-gray-400">389 €</td>
+                  <td class="text-right py-3 font-mono text-gray-400">298 €</td>
+                  <td class="text-right py-3 font-mono text-gray-400">687 €</td>
+                  <td class="text-right py-3 text-gray-400">−225 €*</td>
+                  <td class="text-center py-3">
+                    <span class="text-xs bg-red-100 text-red-500 px-2 py-0.5 rounded-full">⚠ Nicht möglich</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="text-xs text-gray-400 mt-3">* Person B erfüllt die Jahresarbeitsentgeltgrenze (JAEG 2026: 73.800 €) nicht – PKV-Wechsel daher nicht zulässig. Wert rein hypothetisch.</p>
+
+          <!-- Aufschlüsselung -->
+          <div class="mt-5 pt-4 border-t border-gray-100">
+            <p class="text-sm font-semibold text-gray-700 mb-3">Detailaufschlüsselung · Empfohlene Konstellation</p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-blue-50 rounded-xl p-4">
+                <p class="text-xs font-medium text-blue-600 uppercase tracking-wide mb-2">Person A · PKV</p>
+                <div class="space-y-1 text-sm">
+                  <div class="flex justify-between"><span class="text-gray-600">Grundbeitrag</span><span class="font-mono">312 €</span></div>
+                  <div class="flex justify-between"><span class="text-gray-600">Krankentagegeld</span><span class="font-mono">42 €</span></div>
+                  <div class="flex justify-between"><span class="text-gray-600">Pflegepflicht</span><span class="font-mono">35 €</span></div>
+                  <div class="flex justify-between border-t border-blue-100 pt-1 font-semibold"><span>Gesamt</span><span class="font-mono">389 €</span></div>
+                </div>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Person B · GKV (TK)</p>
+                <div class="space-y-1 text-sm">
+                  <div class="flex justify-between"><span class="text-gray-600">Beitragssatz 14,0 %</span><span class="font-mono">280 €</span></div>
+                  <div class="flex justify-between"><span class="text-gray-600">Pflegepflicht 3,4 %</span><span class="font-mono">56 €</span></div>
+                  <div class="flex justify-between border-t border-gray-200 pt-1 font-semibold"><span>Gesamt</span><span class="font-mono">336 €</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer-Info -->
+    <div class="text-center text-xs text-gray-400 pb-6">
+      <p>Alle Angaben ohne Gewähr · Berechnungsgrundlage: GKV-Parameter 2026 · PKV-Musterbeitrag Debeka Komfort</p>
+      <p class="mt-1">Mockup-Version · Interaktive Toggles ändern Zahlen und Chart</p>
+    </div>
+
+  </main>
+
+  <script>
+    // ─── State ───────────────────────────────────────────────
+    const state = {
+      teilzeit: 'gkv',
+      kind: 'gkv',
+      gehalt: 'pkv',
+    };
+
+    // Basis: A PKV (389) + B GKV (336) = 725
+    // Beide GKV: A GKV (560) + B GKV (352) = 912 → Ersparnis 187
+    const BASE_SAVING = 187;
+
+    // Delta wenn Toggles von Empfehlung abweichen
+    const TOGGLE_DELTAS = {
+      teilzeit: { gkv: 0, pkv: +54 },    // PKV-Beibehalt kostet 54 mehr
+      kind:     { gkv: 0, pkv: +110 },   // PKV-Zusatz für Kind: +110
+      gehalt:   { pkv: 0, gkv: -93 },    // GKV-Höchstbeitrag schlechter → weniger Ersparnis
+    };
+
+    function calcSaving() {
+      let delta = 0;
+      delta += TOGGLE_DELTAS.teilzeit[state.teilzeit];
+      delta += TOGGLE_DELTAS.kind[state.kind];
+      delta += TOGGLE_DELTAS.gehalt[state.gehalt];
+      return BASE_SAVING - delta;
+    }
+
+    // ─── Toggle Logik ────────────────────────────────────────
+    function setToggle(card, value) {
+      state[card] = value;
+
+      // Button-Styling
+      const opts = card === 'gehalt'
+        ? ['pkv', 'gkv']
+        : ['gkv', 'pkv'];
+      opts.forEach(opt => {
+        const btn = document.getElementById(`${card}-${opt}`);
+        btn.classList.toggle('selected', opt === value);
+      });
+
+      // Impact-Text aktualisieren
+      updateImpacts();
+      updateTotal();
+      updateChart();
+    }
+
+    function updateImpacts() {
+      // Teilzeit
+      const teilzeitDelta = TOGGLE_DELTAS.teilzeit[state.teilzeit];
+      document.getElementById('teilzeit-impact').textContent =
+        teilzeitDelta === 0 ? '−54 €/Mon.' : `+${teilzeitDelta} €/Mon.`;
+      document.getElementById('teilzeit-impact').className =
+        `text-xl font-bold ${teilzeitDelta === 0 ? 'text-green-600' : 'text-red-500'}`;
+      document.getElementById('teilzeit-hint').textContent =
+        state.teilzeit === 'gkv' ? 'Einsparung vs. PKV-Beibehalt' : 'PKV Mehrkosten trotz Pflicht';
+
+      // Kind
+      const kindDelta = TOGGLE_DELTAS.kind[state.kind];
+      document.getElementById('kind-impact').textContent =
+        kindDelta === 0 ? '−0 €/Mon.' : `+${kindDelta} €/Mon.`;
+      document.getElementById('kind-impact').className =
+        `text-xl font-bold ${kindDelta === 0 ? 'text-green-600' : 'text-amber-500'}`;
+      document.getElementById('kind-hint').textContent =
+        state.kind === 'gkv' ? 'Familienvers. kostenlos' : 'PKV-Kinderbeitrag ca. 110 €';
+
+      // Gehalt
+      const gehaltDelta = TOGGLE_DELTAS.gehalt[state.gehalt];
+      document.getElementById('gehalt-impact').textContent =
+        gehaltDelta === 0 ? '+93 €/Mon.' : `+${93 - Math.abs(gehaltDelta)} €/Mon.`;
+      document.getElementById('gehalt-impact').className =
+        `text-xl font-bold ${state.gehalt === 'pkv' ? 'text-green-600' : 'text-amber-500'}`;
+      document.getElementById('gehalt-hint').textContent =
+        state.gehalt === 'pkv' ? 'PKV günstiger als GKV-Max' : 'GKV-Höchstbeitrag: 720 €';
+    }
+
+    function updateTotal() {
+      const saving = calcSaving();
+      const tenYear = (saving * 12 * 10).toLocaleString('de-DE');
+      document.getElementById('total-saving').textContent =
+        `${saving > 0 ? '+' : ''} ${saving} €/Mon. · ${tenYear} € über 10 J.`;
+    }
+
+    // ─── Accordion ───────────────────────────────────────────
+    function toggleAccordion() {
+      const content = document.getElementById('accordion');
+      const chevron = document.getElementById('chevron');
+      content.classList.toggle('open');
+      chevron.classList.toggle('rotated');
+    }
+
+    // ─── Chart ───────────────────────────────────────────────
+    const years = Array.from({ length: 11 }, (_, i) => 2026 + i);
+
+    function getChartData() {
+      const saving = calcSaving();
+      const cumRecommendation = years.map((_, i) => Math.round(saving * 12 * i));
+      const cumGkv = years.map(() => 0);
+      return { cumRecommendation, cumGkv };
+    }
+
+    const ctx = document.getElementById('costChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: 'Ersparnis (Empfehlung vs. beide GKV)',
+            data: getChartData().cumRecommendation,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37,99,235,0.08)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 3,
+            pointBackgroundColor: '#2563eb',
+          },
+          {
+            label: 'Beide GKV (Referenz)',
+            data: getChartData().cumGkv,
+            borderColor: '#9ca3af',
+            backgroundColor: 'transparent',
+            borderWidth: 1.5,
+            borderDash: [4, 4],
+            fill: false,
+            tension: 0,
+            pointRadius: 0,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.raw;
+                return ` ${ctx.dataset.label}: ${val > 0 ? '+' : ''}${val.toLocaleString('de-DE')} €`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: '#f3f4f6' },
+            ticks: { font: { size: 12 }, color: '#6b7280' },
+          },
+          y: {
+            grid: { color: '#f3f4f6' },
+            ticks: {
+              font: { size: 12 }, color: '#6b7280',
+              callback: (v) => (v >= 0 ? '+' : '') + v.toLocaleString('de-DE') + ' €',
+            },
+          }
+        }
+      }
+    });
+
+    function updateChart() {
+      const { cumRecommendation } = getChartData();
+      chart.data.datasets[0].data = cumRecommendation;
+      chart.update('active');
+
+      // Kennzahlen aktualisieren
+      const saving = calcSaving();
+      document.querySelectorAll('.font-bold.text-green-700, .font-bold.text-amber-700').forEach((el, i) => {
+        const years_ = [5, 10, 30];
+        if (i < 3) {
+          const val = saving * 12 * years_[i];
+          el.textContent = `−${Math.abs(val).toLocaleString('de-DE')} €`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
