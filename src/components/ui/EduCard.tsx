@@ -67,6 +67,7 @@ export const EduCard: React.FC<EduCardProps> = ({
         }}
         className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-100 transition-colors"
         aria-expanded={isOpen}
+        aria-label={`${title} — ${isOpen ? 'Weniger Details' : 'Mehr Details'}`}
       >
         <span className="flex items-center gap-2 text-sm font-medium text-gray-700">
           <BookOpenIcon className="text-blue-500 shrink-0" />

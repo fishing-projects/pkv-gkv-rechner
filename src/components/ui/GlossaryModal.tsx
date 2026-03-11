@@ -58,7 +58,7 @@ export const GlossaryModal: React.FC = () => {
               key={key}
               type="button"
               onClick={() => openGlossary(key)}
-              className={`w-full text-left px-3 py-3 hover:bg-gray-50 transition-colors ${glossaryActiveTerm === key && !searchQuery ? 'hidden' : ''}`}
+              className="w-full text-left px-3 py-3 hover:bg-gray-50 transition-colors"
             >
               <p className="text-sm font-medium text-gray-800">{entry.term}</p>
               <p className="text-xs text-gray-500 mt-0.5">{entry.short}</p>

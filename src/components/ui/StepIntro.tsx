@@ -12,7 +12,7 @@ export const StepIntro: React.FC<StepIntroProps> = ({ icon, text, className = ''
       className={`flex gap-3 p-4 rounded-xl bg-blue-50 border border-blue-200 mb-6 ${className}`.trim()}
     >
       {icon && (
-        <span className="text-2xl shrink-0 mt-0.5" aria-hidden="true">
+        <span className="text-lg sm:text-2xl shrink-0 mt-0.5" aria-hidden="true">
           {icon}
         </span>
       )}
