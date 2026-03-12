@@ -15,6 +15,8 @@ import { ComparisonTable } from './ComparisonTable';
 import { AssumptionsPanel } from './AssumptionsPanel';
 import { ExportButton } from '../export';
 import { de } from '../../i18n/de';
+import { ResultsEduSection } from './ResultsEduSection';
+import { getTopEduFactors } from '../../engine/eduFactors';
 
 const ResultsDashboard: React.FC = () => {
   const rechnerModus = useInsuranceStore((s) => s.rechnerModus);
@@ -33,6 +35,14 @@ const EinzelResultsDashboard: React.FC = () => {
     setResult,
     getFormDataForCalculation,
     setShowResults,
+    geplanteKinder,
+    bestehendeKinder,
+    partnerVersicherung,
+    sabbaticalGeplant,
+    sabbaticalDauerMonate,
+    vorerkrankungenKategorien,
+    alter,
+    rechnerModus,
   } = useInsuranceStore();
 
   const [calculating, setCalculating] = useState(false);
@@ -148,6 +158,27 @@ const EinzelResultsDashboard: React.FC = () => {
   const realistisch = scenarios.realistisch;
   const formData = getFormDataForCalculation();
 
+  // EduFactors — Top-3 Faktoren hinter dem Ergebnis
+  const erstesProjektionJahr = realistisch.projections[0];
+  const aktuellerPKVBeitragMonat = erstesProjektionJahr
+    ? Math.round((erstesProjektionJahr.pkv as any).eigenanteil / 12)
+    : 500;
+  const eduFactors = getTopEduFactors({
+    geplanteKinderAnzahl: geplanteKinder?.length ?? 0,
+    bestehendeKinder: bestehendeKinder?.length ?? 0,
+    partnerVersicherung: partnerVersicherung ?? 'gkv',
+    sabbaticalGeplant: sabbaticalGeplant ?? false,
+    sabbaticalDauerMonate: sabbaticalDauerMonate ?? 0,
+    elternzeitMonate: geplanteKinder?.reduce((sum: number, k: any) => sum + (k.elternzeitMonate ?? 0), 0) ?? 0,
+    aktuellerPKVBeitrag: aktuellerPKVBeitragMonat,
+    erfuelltKVdR: (result as any).rente?.erfuelltKVdR ?? true,
+    kapitalertraegeJahr: (result as any).rente?.kapitalertraegeJahr ?? 0,
+    vorerkrankungenKategorien: vorerkrankungenKategorien ?? [],
+    risikozuschlagProzent: (result as any).pkv?.risikozuschlagProzent ?? 0,
+    alter,
+    rechnerModus: rechnerModus as 'einzel' | 'paar',
+  });
+
   // Tabs configuration
   const tabs = [
     {
@@ -208,6 +239,8 @@ const EinzelResultsDashboard: React.FC = () => {
           {/* Tab 1: Overview */}
           <TabPanel tabId="overview" className="mt-6 space-y-6">
             <RecommendationBanner recommendation={recommendation} />
+
+            <ResultsEduSection factors={eduFactors} onBackToWizard={handleBackToForm} />
 
             <SummaryCards
               gkvTotal={realistisch.totalGKV}
