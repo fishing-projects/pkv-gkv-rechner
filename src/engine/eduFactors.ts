@@ -61,8 +61,8 @@ export function getTopEduFactors(params: EduFactorParams): EduFactor[] {
   if (!params.erfuelltKVdR && params.kapitalertraegeJahr > 0) {
     const zusatzBeitrag = Math.round(params.kapitalertraegeJahr * 0.175);
     factors.push({
-      title: `Rentenfalle: ~${zusatzBeitrag.toLocaleString('de-DE')} €/Jahr GKV auf Kapitalerträge`,
-      explanation: `Ohne KVdR-Zugang zahlt die GKV auf alle Einkünfte — auch Mieteinnahmen und Kapitalerträge.`,
+      title: `Freiwillige GKV im Rentenalter: ~${zusatzBeitrag.toLocaleString('de-DE')} €/Jahr auf alle Einkünfte`,
+      explanation: `Ohne KVdR-Zugang werden GKV-Beiträge auf alle Einkunftsarten berechnet — Rente, Mieteinnahmen und Kapitalerträge.`,
       annualImpactEur: zusatzBeitrag,
       stepId: 'career',
     });

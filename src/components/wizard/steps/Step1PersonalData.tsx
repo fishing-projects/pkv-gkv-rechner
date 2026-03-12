@@ -178,11 +178,11 @@ export const Step1PersonalData: React.FC = () => {
             }
             deepDive={
               <span>
-                Angestellte müssen die <GlossaryTerm termKey="JAEG">JAEG</GlossaryTerm> (2026: 77.400 €/Jahr = 6.450 €/Monat brutto) überschreiten — und zwar voraussichtlich auch im nächsten Jahr.
-                Selbstständige, Freiberufler und Beamte können unabhängig vom Einkommen wechseln.
-                Der Rückweg in die GKV ist als Selbstständiger extrem schwer — faktisch nur durch eine Anstellung unter der JAEG möglich.
+                Angestellte müssen die <GlossaryTerm termKey="JAEG">JAEG</GlossaryTerm> (2026: 77.400 €/Jahr = 6.450 €/Monat brutto) überschreiten — und zwar voraussichtlich auch im Folgejahr.
+                Selbstständige, Freiberufler und Beamte können unabhängig vom Einkommen in die PKV wechseln.
+                Ein Rückwechsel in die GKV ist als Selbstständiger an Voraussetzungen geknüpft, etwa eine versicherungspflichtige Anstellung unterhalb der JAEG.
                 <br /><br />
-                <strong>Beamte</strong> erhalten eine <GlossaryTerm termKey="Beihilfe">Beihilfe</GlossaryTerm> vom Dienstherren (50–80 % der Kosten) — deshalb ist die PKV für Beamte fast immer günstiger.
+                <strong>Beamte</strong> erhalten eine <GlossaryTerm termKey="Beihilfe">Beihilfe</GlossaryTerm> vom Dienstherren (50–80 % der Kosten) — die PKV ist daher für Beamte in den meisten Fällen kostengünstiger als die GKV.
               </span>
             }
           />

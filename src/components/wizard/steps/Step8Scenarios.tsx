@@ -98,7 +98,7 @@ const Step8Scenarios: React.FC = () => {
 
       <StepIntro
         icon="🛡️"
-        text="Das Leben verläuft selten nach Plan. Wie sich PKV und GKV bei Arbeitslosigkeit, Scheidung oder schwerer Krankheit verhalten, unterscheidet sich dramatisch."
+        text="Das Leben verläuft selten nach Plan. PKV und GKV reagieren auf Lebensereignisse wie Arbeitslosigkeit, Scheidung oder schwere Krankheit auf unterschiedliche Weise — beide Systeme haben dabei ihre spezifischen Stärken."
       />
 
       <ContextualAlert triggers={triggers} />
@@ -238,29 +238,29 @@ const Step8Scenarios: React.FC = () => {
 
       <div className="mt-6 space-y-0">
         <EduCard
-          title="Arbeitslosigkeit — der kritischste PKV-Moment"
+          title="Arbeitslosigkeit — Auswirkungen auf PKV und GKV"
           shortInfo={
             <span>
-              Wer arbeitslos wird und PKV hat, zahlt den vollen Beitrag aus eigener Tasche —
-              das Jobcenter zahlt nur den <GlossaryTerm termKey="ALG">ALG</GlossaryTerm>-Mindestbetrag.
+              Bei <GlossaryTerm termKey="ALG">ALG I</GlossaryTerm> übernimmt die Bundesagentur den GKV-Beitrag vollständig.
+              Bei PKV-Versicherten wird nur ein Zuschuss in Höhe des GKV-Mindestbeitrags gezahlt — die Differenz ist selbst zu tragen.
             </span>
           }
-          deepDive="Bei ALG I übernimmt die BA den GKV-Beitrag vollständig. Bei PKV-Versicherten zahlt die BA nur den GKV-Mindestbeitrag (~400–500 €/Monat). Die Differenz zum tatsächlichen PKV-Beitrag muss selbst aufgebracht werden. Bei länger andauernder Arbeitslosigkeit (Bürgergeld) wird man in die GKV zwangsüberführt — PKV ruht, Altersrückstellungen bleiben erhalten."
+          deepDive="Bei ALG I übernimmt die BA den GKV-Beitrag vollständig. Bei PKV-Versicherten zahlt die BA nur den GKV-Mindestbeitrag (~400–500 €/Monat) — die Differenz zum tatsächlichen PKV-Beitrag ist selbst aufzubringen. Bei längerer Arbeitslosigkeit (Bürgergeld) erfolgt eine Überführung in die GKV — die PKV ruht, aufgebaute Altersrückstellungen bleiben erhalten und können bei Rückkehr in die PKV genutzt werden."
         />
         <EduCard
-          title="Scheidung — wenn die Familienversicherung wegfällt"
+          title="Scheidung — Auswirkungen auf den Versicherungsschutz"
           shortInfo={
             <span>
-              GKV-Mitglieder verlieren bei Scheidung die Familienversicherung sofort.
-              Es gibt ein <GlossaryTerm termKey="Sonderkuendigungsrecht">Sonderkündigungsrecht</GlossaryTerm>.
+              Bei Scheidung endet eine bestehende GKV-Familienversicherung.
+              Für PKV-Versicherte besteht ein <GlossaryTerm termKey="Sonderkuendigungsrecht">Sonderkündigungsrecht</GlossaryTerm> zur Neugestaltung des Schutzes.
             </span>
           }
-          deepDive="Wer über den Partner familienversichert war und sich scheiden lässt, muss sofort eine eigene Versicherung abschließen. Als GKV-Mitglied: unkompliziert. Als früherer PKV-Mitversicherter: kann teuer werden. Im Scheidungsfall gibt es ein PKV-Sonderkündigungsrecht (Frist: 3 Monate)."
+          deepDive="Wer über den Partner GKV-familienversichert war, muss nach der Scheidung eine eigene Versicherung abschließen. Als GKV-Mitglied: unkompliziert, innerhalb weniger Wochen geregelt. PKV-Versicherte können mit dem Sonderkündigungsrecht (Frist: 3 Monate) ihren Tarif anpassen. Beide Systeme bieten hier gesetzlich geregelte Übergangslösungen."
         />
         <EduCard
-          title="Schwere Krankheit — wer schützt dich besser?"
-          shortInfo="Beide Systeme leisten — aber die PKV schneller und umfassender. Die GKV ist das sicherere Netz."
-          deepDive="Bei schwerer Erkrankung: PKV bietet sofortige Facharzttermine, Chefarztbehandlung, modernste Methoden (auch Off-Label). GKV: genehmigt teure Behandlungen oft erst nach Antragsverfahren. Aber: In der GKV keine Kündigung oder Aufschlag wegen Krankheit. PKV-Leistungen können nach Vertragsschluss nicht mehr nachträglich verbessert werden (neue Gesundheitsprüfung nötig)."
+          title="Schwere Krankheit — Stärken beider Systeme"
+          shortInfo="Die PKV bietet bei schwerer Erkrankung schnellen Zugang zu Spezialisten und modernsten Behandlungsmethoden. Die GKV gewährt Versicherungsschutz ohne Kündigung oder Beitragserhöhung wegen Krankheit."
+          deepDive="PKV-Stärken: Direkte Facharzttermine ohne Wartezeiten, Chefarztbehandlung, Off-Label-Therapien und modernste Diagnostik ohne Genehmigungsverfahren. GKV-Stärken: Keine Kündigung, kein Beitragsaufschlag und kein Leistungsausschluss wegen Krankheit — der Schutz bleibt unabhängig vom Gesundheitsverlauf bestehen. Beide Systeme decken lebensnotwendige medizinische Versorgung ab."
         />
       </div>
     </form>

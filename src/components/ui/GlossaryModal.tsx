@@ -4,12 +4,10 @@ import { GLOSSARY } from '../../i18n/glossary';
 import { useInsuranceStore } from '../../store';
 
 export const GlossaryModal: React.FC = () => {
-  const { glossaryOpen, glossaryActiveTerm, closeGlossary, openGlossary } = useInsuranceStore((s) => ({
-    glossaryOpen: s.glossaryOpen,
-    glossaryActiveTerm: s.glossaryActiveTerm,
-    closeGlossary: s.closeGlossary,
-    openGlossary: s.openGlossary,
-  }));
+  const glossaryOpen = useInsuranceStore((s) => s.glossaryOpen);
+  const glossaryActiveTerm = useInsuranceStore((s) => s.glossaryActiveTerm);
+  const closeGlossary = useInsuranceStore((s) => s.closeGlossary);
+  const openGlossary = useInsuranceStore((s) => s.openGlossary);
 
   const [searchQuery, setSearchQuery] = useState('');
 

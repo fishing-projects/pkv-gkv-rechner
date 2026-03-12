@@ -137,7 +137,7 @@ const Step5Health: React.FC = () => {
 
       <StepIntro
         icon="❤️"
-        text="Die PKV schaut genau hin, bevor sie dich aufnimmt. Vorerkrankungen können deinen Beitrag dauerhaft erhöhen — oder eine Aufnahme unmöglich machen."
+        text="Die PKV bewertet Gesundheitsrisiken individuell — wer gesund ist, profitiert oft von günstigeren Beiträgen. Vorerkrankungen können die Konditionen beeinflussen. Die GKV nimmt jeden ohne Prüfung auf."
       />
 
       <ContextualAlert triggers={triggers} />
@@ -366,25 +366,25 @@ const Step5Health: React.FC = () => {
 
       <div className="mt-6 space-y-0">
         <EduCard
-          title="Die PKV-Gesundheitsprüfung"
+          title="Gesundheitsprüfung in der PKV — wie sie funktioniert"
           shortInfo={
             <span>
-              Du musst der PKV alle Erkrankungen der letzten 5–10 Jahre offenlegen. Folge:{' '}
-              <GlossaryTerm termKey="Risikozuschlag">Risikozuschlag</GlossaryTerm>,{' '}
-              <GlossaryTerm termKey="Leistungsausschluss">Leistungsausschluss</GlossaryTerm> — oder Ablehnung.
+              Die PKV bewertet Gesundheitsrisiken individuell. Bei sehr gutem Gesundheitsprofil profitierst du von günstigen Beiträgen — bei Vorerkrankungen kann es zu einem{' '}
+              <GlossaryTerm termKey="Risikozuschlag">Risikozuschlag</GlossaryTerm> oder einem{' '}
+              <GlossaryTerm termKey="Leistungsausschluss">Leistungsausschluss</GlossaryTerm> kommen.
             </span>
           }
-          deepDive="Die Gesundheitsprüfung ist keine Formalität. PKV-Anbieter fragen nach: Rückenprobleme, psychische Erkrankungen, Bluthochdruck, Diabetes, Übergewicht. Folgen: Risikozuschläge (+20–50 % dauerhaft), Leistungsausschlüsse oder komplette Ablehnung. Die GKV muss jeden aufnehmen — unabhängig vom Gesundheitszustand, ohne Aufpreis."
+          deepDive="Die PKV fragt bei Antragstellung nach deiner Krankengeschichte der letzten 5–10 Jahre: Rückenprobleme, psychische Erkrankungen, Bluthochdruck, Diabetes u. a. Je nach Risikoprofil: Aufnahme ohne Aufschlag (gutes Profil), Risikozuschlag (+20–50 % dauerhaft), Leistungsausschluss für bestimmte Erkrankungen oder — bei sehr hohem Risiko — Ablehnung. Die GKV nimmt jeden aufnehmen, unabhängig vom Gesundheitszustand und ohne Aufpreis."
         />
         <EduCard
-          title="PKV-Leistungen: Das Baukastensystem"
+          title="PKV-Leistungen: Individuell wählbares Leistungsniveau"
           shortInfo={
             <span>
               In der PKV wählst du dein Leistungsniveau selbst — von der Grundversorgung bis zum{' '}
-              <GlossaryTerm termKey="Chefarztbehandlung">Chefarzt</GlossaryTerm>-Einzelzimmer.
+              <GlossaryTerm termKey="Chefarztbehandlung">Chefarzt</GlossaryTerm>-Einzelzimmer. Was du vertraglich vereinbarst, bleibt garantiert.
             </span>
           }
-          deepDive="Die GKV bietet 'ausreichende und wirtschaftliche' Versorgung — der Gesetzgeber bestimmt das und kann es kürzen. Die PKV garantiert vertraglich: Was du bei Abschluss vereinbarst, bleibt. Chefarztbehandlung, Einzelzimmer, Heilpraktiker — alles ist wählbar. Ein Tarif mit Chefarzt + Einzelzimmer + Heilpraktiker ist ~150–250 €/Monat teurer als ein Basismodell."
+          deepDive="Die GKV bietet den gesetzlich definierten Leistungsstandard — dieser kann vom Gesetzgeber angepasst werden. Die PKV garantiert vertraglich die vereinbarten Leistungen: Chefarztbehandlung, Einbettzimmer, Alternativmedizin, weltweiter Schutz — alles individuell wählbar. Ein Komfort-Tarif liegt typischerweise ~150–250 €/Monat über einem Basismodell, bietet aber ein deutlich erweitertes Leistungsspektrum."
         />
       </div>
     </form>

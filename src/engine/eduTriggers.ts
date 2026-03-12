@@ -32,14 +32,14 @@ export function getPersonalTriggers(params: {
   if (params.alter >= 45) {
     triggers.push(t(
       'personal-alter-45',
-      'warning',
-      'Mit 45+ ist ein PKV-Einstieg als Angestellter nur noch in Ausnahmefällen finanziell sinnvoll. Das Modell zeigt dir warum.'
+      'caution',
+      'Ab 45 steigen PKV-Eintrittsprämien spürbar an, da weniger Zeit für Altersrückstellungen verbleibt. Das Modell zeigt dir die konkreten Zahlen für deine Situation.'
     ));
   } else if (params.alter >= 40) {
     triggers.push(t(
       'personal-alter-40',
       'caution',
-      'PKV-Einstieg nach 40: Deine Prämie startet deutlich höher, da kaum noch Altersrückstellungen aufgebaut werden können.'
+      'PKV-Einstieg nach 40: Die Eintrittsprämie liegt höher als bei jüngeren Einstiegszeitpunkten, da weniger Zeit für den Aufbau von Altersrückstellungen bleibt.'
     ));
   }
 
@@ -47,7 +47,7 @@ export function getPersonalTriggers(params: {
     triggers.push(t(
       'personal-selbststaendig',
       'info',
-      'Als Selbstständiger hast du jederzeit freie Wahl — unabhängig vom Einkommen. Beachte aber: Der Rückweg in die GKV ist sehr schwer.'
+      'Als Selbstständiger hast du jederzeit freie Wahl — unabhängig vom Einkommen. Ein Rückwechsel in die GKV ist an bestimmte Voraussetzungen geknüpft.'
     ));
   }
 
@@ -171,7 +171,7 @@ export function getFamilyPlanningTriggers(params: {
     triggers.push(t(
       'family-kinder-2plus',
       'warning',
-      '2+ Kinder in der PKV bedeuten 300–500 €/Monat Mehrkosten gegenüber der GKV. Das ist oft der entscheidende Faktor gegen die PKV.'
+      '2+ Kinder bedeuten in der PKV zusätzliche Beiträge von ~300–500 €/Monat. In der GKV sind Kinder beitragsfrei mitversichert. Das Modell berücksichtigt diesen Unterschied in der Berechnung.'
     ));
   } else if (params.geplanteKinderAnzahl === 1 && params.hasPkvTendenz) {
     triggers.push(t(
@@ -224,7 +224,7 @@ export function getHealthTriggers(params: {
     triggers.push(t(
       'health-keine-leistungen',
       'info',
-      'Ohne Zusatzleistungen nähert sich die PKV einer erweiterten GKV an. Überlege, welche Leistungen dir wirklich wichtig sind.'
+      'Ohne Zusatzleistungen entspricht das PKV-Leistungsniveau weitgehend dem GKV-Standard. Welche Leistungen du wählst, bestimmt den konkreten Mehrwert der PKV für dich.'
     ));
   }
 
@@ -322,7 +322,7 @@ export function getScenariosTriggers(params: {
     triggers.push(t(
       'szenario-krank',
       'info',
-      'Bei bestehenden Risiken ist die GKV das sicherere Netz — keine Kündigung, kein Aufschlag wegen Krankheit.'
+      'Bei bestehenden Vorerkrankungen bietet die GKV Aufnahme ohne Gesundheitsprüfung und ohne Aufschläge. Die PKV prüft individuell — bei gutem Gesundheitsprofil teils mit besseren Konditionen.'
     ));
   }
 

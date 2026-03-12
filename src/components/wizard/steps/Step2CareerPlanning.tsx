@@ -116,7 +116,7 @@ export const Step2CareerPlanning: React.FC = () => {
 
       <StepIntro
         icon="💼"
-        text="Deine PKV-Prämie kennt kein Auf und Ab mit deinem Gehalt. Was heute erschwinglich ist, kann bei Sabbatical, Elternzeit oder im Rentenalter zur Falle werden."
+        text="PKV-Prämien sind einkommensunabhängig und planbar — ein klarer Vorteil für Gutverdienende. Bei Gehaltsveränderungen, Sabbatical oder im Rentenalter solltest du die Beitragsstruktur im Blick behalten."
       />
 
       <ContextualAlert triggers={triggers} />
@@ -272,34 +272,35 @@ export const Step2CareerPlanning: React.FC = () => {
 
         <div className="mt-6 space-y-0">
           <EduCard
-            title="Sabbatical & Teilzeit — der PKV-Starre-Effekt"
+            title="Sabbatical & Teilzeit — Beitragsstabilität und Einkommensflexibilität"
             shortInfo={
               <span>
-                In der GKV sinkt dein Beitrag automatisch mit deinem Gehalt. Die PKV-Prämie bleibt —
-                und der <GlossaryTerm termKey="Arbeitgeberzuschuss">Arbeitgeberzuschuss</GlossaryTerm> fällt weg.
+                In der GKV sinkt dein Beitrag mit deinem Gehalt. Die PKV-Prämie ist einkommensunabhängig —
+                dafür entfällt bei Nicht-Beschäftigung der <GlossaryTerm termKey="Arbeitgeberzuschuss">Arbeitgeberzuschuss</GlossaryTerm>.
               </span>
             }
-            deepDive="Wer in der PKV ein unbezahltes Sabbatical macht, trägt plötzlich 100 % des Beitrags selbst — der Arbeitgeberzuschuss (2026: max. 421,76 €/Monat) entfällt sofort. Bei 700 €/Monat Beitrag: statt 350 €, plötzlich 700 € — in einem Monat ohne Gehalt. In der GKV fällst du bei Sabbatical automatisch in die Familienversicherung (sofern Partner GKV hat) oder zahlst Mindestbeiträge."
+            deepDive="Bei einem unbezahlten Sabbatical entfällt der Arbeitgeberzuschuss (2026: max. 421,76 €/Monat) — du trägst den vollen PKV-Beitrag selbst. Bei 700 €/Monat Beitrag bedeutet das 700 € statt 350 €. In der GKV greift bei Sabbatical ggf. die kostenlose Familienversicherung (sofern Partner GKV hat) oder ein einkommensabhängiger Mindestbeitrag. Vorteil der PKV: Der Versicherungsschutz bleibt unverändert hoch."
           />
           <EduCard
-            title="Selbstständigkeit — der Punkt ohne Rückkehr"
+            title="Selbstständigkeit — Vollbeitrag und individuelle Tariffreiheit"
             shortInfo={
               <span>
-                Selbstständige in der PKV zahlen den vollen Beitrag allein. Zurück in die GKV?
-                Fast unmöglich. Das <GlossaryTerm termKey="Krankentagegeld">Krankentagegeld</GlossaryTerm> wird plötzlich essentiell.
+                Selbstständige in der PKV tragen den vollen Beitrag selbst — und genießen dafür volle
+                Tariffreiheit. Das <GlossaryTerm termKey="Krankentagegeld">Krankentagegeld</GlossaryTerm> ist dabei besonders wichtig.
               </span>
             }
-            deepDive="Als Selbstständiger gibt es keinen Arbeitgeberzuschuss. Du zahlst den vollen Beitrag — bei einem Komfort-Tarif mit Krankentagegeld oft 800–1.000 €/Monat. Wer einmal als Selbstständiger in der PKV ist und unter 55 bleibt, kommt praktisch nicht mehr in die GKV zurück."
+            deepDive="Als Selbstständiger gibt es keinen Arbeitgeberzuschuss. Du zahlst den vollen Beitrag — bei einem Komfort-Tarif mit Krankentagegeld oft 800–1.000 €/Monat. Dafür hast du freie Tarifwahl, individuelle Leistungsgestaltung und keine einkommensabhängigen Beiträge. Ein Rückwechsel in die GKV ist möglich, aber an Voraussetzungen geknüpft (z. B. Anstellung unter der JAEG oder Überschreiten des 55. Lebensjahres)."
           />
           <EduCard
-            title="Die PKV-Falle im Rentenalter"
+            title="PKV und GKV im Rentenalter — was du wissen solltest"
             shortInfo={
               <span>
-                Rentner in der <GlossaryTerm termKey="KVdR">KVdR</GlossaryTerm> zahlen nur auf ihre Rente Beiträge.
-                Wer die <GlossaryTerm termKey="NeunZehntelRegelung">9/10-Regelung</GlossaryTerm> nicht erfüllt, zahlt auf alles.
+                PKV-Versicherte zahlen im Rentenalter einkommensunabhängige Prämien.
+                GKV-Rentner in der <GlossaryTerm termKey="KVdR">KVdR</GlossaryTerm> zahlen einkommensabhängige Beiträge —
+                wer die <GlossaryTerm termKey="NeunZehntelRegelung">9/10-Regelung</GlossaryTerm> nicht erfüllt, auf alle Einkünfte.
               </span>
             }
-            deepDive="Die KVdR gilt nur, wer in der zweiten Berufshälfte mindestens 9/10 der Zeit GKV-versichert war. Wer das nicht schafft, ist im Alter freiwillig gesetzlich versichert — und zahlt GKV-Beiträge auf die gesamte Einkommenssumme: Rente + Mieteinnahmen + Kapitalerträge. Beispiel: 2.000 € Rente + 1.000 € Mieteinnahmen = ~525 €/Monat GKV-Beitrag statt ~350 € in der KVdR."
+            deepDive="PKV im Rentenalter: Beitrag bleibt stabil und durch Altersrückstellungen sowie den Beitragsentlastungstarif planbar. GKV-Rentner in der KVdR zahlen nur auf die gesetzliche Rente Beiträge (~ca. 18,3 %). Wer die KVdR-Voraussetzung (9/10 der zweiten Berufshälfte in der GKV) nicht erfüllt, ist freiwillig versichert — dann werden alle Einkünfte herangezogen: Rente + Mieteinnahmen + Kapitalerträge. Beispiel: 2.000 € Rente + 1.000 € Mieteinnahmen = ~525 €/Monat statt ~350 € in der KVdR."
           />
         </div>
       </div>
