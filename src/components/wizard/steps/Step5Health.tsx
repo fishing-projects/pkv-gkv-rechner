@@ -3,8 +3,9 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step5Schema, type Step5Data } from '../../../schemas/step5';
 import { useInsuranceStore } from '../../../store';
-import { RadioGroup, Checkbox, Slider } from '../../ui';
+import { RadioGroup, Checkbox, Slider, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import type { RadioOption } from '../../ui/RadioGroup';
+import { getHealthTriggers } from '../../../engine/eduTriggers';
 
 const HEALTH_OPTIONS: RadioOption[] = [
   {
@@ -53,6 +54,7 @@ const Step5Health: React.FC = () => {
     auslandsschutz,
     schnelleFacharzttermine,
     vorsorgeExtra,
+    alter,
     updateFormData,
   } = useInsuranceStore();
 
@@ -99,6 +101,15 @@ const Step5Health: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [watch, updateFormData]);
 
+  // Trigger-Logik
+  const allePkvLeistungenFalse = !watch('chefarzt') && !watch('einzelzimmer') && !watch('zahnersatzPremium') && !watch('alternativmedizin');
+  const triggers = getHealthTriggers({
+    vorerkrankungenKategorien: watchKategorien ?? vorerkrankungenKategorien ?? [],
+    gesundheitszustand: watch('gesundheitszustand') ?? gesundheitszustand,
+    alter,
+    allePkvLeistungenFalse,
+  });
+
   const onSubmit = (data: Step5Data) => {
     updateFormData(data);
   };
@@ -123,6 +134,13 @@ const Step5Health: React.FC = () => {
           der PKV.
         </p>
       </div>
+
+      <StepIntro
+        icon="❤️"
+        text="Die PKV schaut genau hin, bevor sie dich aufnimmt. Vorerkrankungen können deinen Beitrag dauerhaft erhöhen — oder eine Aufnahme unmöglich machen."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <Controller
         name="gesundheitszustand"
@@ -344,6 +362,30 @@ const Step5Health: React.FC = () => {
             )}
           />
         </div>
+      </div>
+
+      <div className="mt-6 space-y-0">
+        <EduCard
+          title="Die PKV-Gesundheitsprüfung"
+          shortInfo={
+            <span>
+              Du musst der PKV alle Erkrankungen der letzten 5–10 Jahre offenlegen. Folge:{' '}
+              <GlossaryTerm termKey="Risikozuschlag">Risikozuschlag</GlossaryTerm>,{' '}
+              <GlossaryTerm termKey="Leistungsausschluss">Leistungsausschluss</GlossaryTerm> — oder Ablehnung.
+            </span>
+          }
+          deepDive="Die Gesundheitsprüfung ist keine Formalität. PKV-Anbieter fragen nach: Rückenprobleme, psychische Erkrankungen, Bluthochdruck, Diabetes, Übergewicht. Folgen: Risikozuschläge (+20–50 % dauerhaft), Leistungsausschlüsse oder komplette Ablehnung. Die GKV muss jeden aufnehmen — unabhängig vom Gesundheitszustand, ohne Aufpreis."
+        />
+        <EduCard
+          title="PKV-Leistungen: Das Baukastensystem"
+          shortInfo={
+            <span>
+              In der PKV wählst du dein Leistungsniveau selbst — von der Grundversorgung bis zum{' '}
+              <GlossaryTerm termKey="Chefarztbehandlung">Chefarzt</GlossaryTerm>-Einzelzimmer.
+            </span>
+          }
+          deepDive="Die GKV bietet 'ausreichende und wirtschaftliche' Versorgung — der Gesetzgeber bestimmt das und kann es kürzen. Die PKV garantiert vertraglich: Was du bei Abschluss vereinbarst, bleibt. Chefarztbehandlung, Einzelzimmer, Heilpraktiker — alles ist wählbar. Ein Tarif mit Chefarzt + Einzelzimmer + Heilpraktiker ist ~150–250 €/Monat teurer als ein Basismodell."
+        />
       </div>
     </form>
   );

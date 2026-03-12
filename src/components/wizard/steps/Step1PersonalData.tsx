@@ -3,11 +3,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step1Schema, type Step1Data } from '../../../schemas';
-import { Input, Select, RadioGroup } from '../../ui';
+import { Input, Select, RadioGroup, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import { CurrencyInput } from '../fields';
 import { de } from '../../../i18n/de';
 import { BUNDESLAENDER } from '../../../config/bundeslaender';
 import type { RadioOption } from '../../ui/RadioGroup';
+import { getPersonalTriggers } from '../../../engine/eduTriggers';
 
 export const Step1PersonalData: React.FC = () => {
   const {
@@ -47,10 +48,18 @@ export const Step1PersonalData: React.FC = () => {
   }, [watch, updateFormData]);
 
   // Watch specific fields for controlled components
+  const watchedAlter = watch('alter');
   const watchedGeschlecht = watch('geschlecht');
   const watchedBerufsstatus = watch('berufsstatus');
   const watchedAktuelleVersicherung = watch('aktuelleVersicherung');
   const watchedBruttoJahreseinkommen = watch('bruttoJahreseinkommen');
+
+  // Trigger-Logik
+  const triggers = getPersonalTriggers({
+    alter: watchedAlter ?? alter,
+    berufsstatus: watchedBerufsstatus ?? berufsstatus,
+    bruttoJahreseinkommen: watchedBruttoJahreseinkommen ?? bruttoJahreseinkommen,
+  });
 
   // Geschlecht options
   const geschlechtOptions: RadioOption[] = [
@@ -84,6 +93,13 @@ export const Step1PersonalData: React.FC = () => {
           Bitte geben Sie Ihre persönlichen Daten ein. Diese bilden die Grundlage für die Berechnung.
         </p>
       </div>
+
+      <StepIntro
+        icon="🏥"
+        text="Alter und Berufsstatus sind die zwei Schlüsselfaktoren, die entscheiden, ob du überhaupt zwischen PKV und GKV wählen kannst — und was die PKV dich kosten würde."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <div className="space-y-6">
         {/* Alter */}
@@ -149,6 +165,38 @@ export const Step1PersonalData: React.FC = () => {
           error={errors.aktuelleVersicherung?.message}
           layout="vertical"
         />
+
+        <div className="mt-6 space-y-0">
+          <EduCard
+            title="Wer darf in die PKV?"
+            shortInfo={
+              <span>
+                Als Angestellter brauchst du ein Jahresbrutto über der{' '}
+                <GlossaryTerm termKey="Versicherungspflichtgrenze">Versicherungspflichtgrenze</GlossaryTerm>
+                . Als Selbstständiger, Freiberufler oder Beamter hast du immer freie Wahl.
+              </span>
+            }
+            deepDive={
+              <span>
+                Angestellte müssen die <GlossaryTerm termKey="JAEG">JAEG</GlossaryTerm> (2026: 77.400 €/Jahr = 6.450 €/Monat brutto) überschreiten — und zwar voraussichtlich auch im nächsten Jahr.
+                Selbstständige, Freiberufler und Beamte können unabhängig vom Einkommen wechseln.
+                Der Rückweg in die GKV ist als Selbstständiger extrem schwer — faktisch nur durch eine Anstellung unter der JAEG möglich.
+                <br /><br />
+                <strong>Beamte</strong> erhalten eine <GlossaryTerm termKey="Beihilfe">Beihilfe</GlossaryTerm> vom Dienstherren (50–80 % der Kosten) — deshalb ist die PKV für Beamte fast immer günstiger.
+              </span>
+            }
+          />
+          <EduCard
+            title="Warum ist dein Alter so entscheidend?"
+            shortInfo={
+              <span>
+                Je jünger du die PKV startest, desto günstiger bleibt sie. Der Grund:{' '}
+                <GlossaryTerm termKey="Altersrueckstellungen">Altersrückstellungen</GlossaryTerm> — ein Puffer für später.
+              </span>
+            }
+            deepDive="Die PKV kalkuliert bei Eintritt deinen Beitrag auf Basis deines Alters und Gesundheitszustands. Gleichzeitig baust du Altersrückstellungen auf — angespartes Kapital, das im Alter die Prämien drückt. Beispiel: Einstieg mit 30 → ~350 €/Monat (Komfort-Tarif). Einstieg mit 45 → ~550 €/Monat für dasselbe Leistungsniveau. Altersrückstellungen sind beim Anbieterwechsel nur als Portabilitätsbetrag (§ 204 VVG) übertragbar — oft deutlich weniger als das Gesamtguthaben."
+          />
+        </div>
       </div>
     </div>
   );

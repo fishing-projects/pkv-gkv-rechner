@@ -3,14 +3,18 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step4Schema, type Step4Data } from '../../../schemas';
-import { Checkbox } from '../../ui';
+import { Checkbox, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import { ChildrenPlanner } from '../fields';
 import { de } from '../../../i18n/de';
+import { getFamilyPlanningTriggers, hasPkvTendenz } from '../../../engine/eduTriggers';
 
 export const Step4FamilyPlanning: React.FC = () => {
   const {
     weitereKinderGeplant,
     geplanteKinder,
+    aktuelleVersicherung,
+    berufsstatus,
+    bruttoJahreseinkommen,
     updateFormData,
   } = useInsuranceStore();
 
@@ -40,6 +44,14 @@ export const Step4FamilyPlanning: React.FC = () => {
   const watchedWeitereKinderGeplant = watch('weitereKinderGeplant');
   const watchedGeplanteKinder = watch('geplanteKinder');
 
+  // Trigger-Logik
+  const pkvTendenz = hasPkvTendenz({ aktuelleVersicherung, berufsstatus, bruttoJahreseinkommen });
+  const triggers = getFamilyPlanningTriggers({
+    geplanteKinderAnzahl: (watchedGeplanteKinder ?? geplanteKinder)?.length ?? 0,
+    elternzeitGeplant: (watchedGeplanteKinder ?? geplanteKinder)?.some((k: any) => k.elternzeitMonate > 0) ?? false,
+    hasPkvTendenz: pkvTendenz,
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -55,6 +67,13 @@ export const Step4FamilyPlanning: React.FC = () => {
           </p>
         </div>
       </div>
+
+      <StepIntro
+        icon="👶"
+        text="Geplante Kinder sind der Faktor mit dem größten finanziellen Hebel im PKV/GKV-Vergleich. Jedes Kind in der PKV kostet extra — in der GKV oft nichts."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <div className="space-y-6">
         {/* Weitere Kinder geplant */}
@@ -97,6 +116,33 @@ export const Step4FamilyPlanning: React.FC = () => {
             </p>
           </div>
         )}
+
+        <div className="mt-6 space-y-0">
+          <EduCard
+            title="Was kostet ein Kind in PKV vs. GKV?"
+            shortInfo="In der GKV ist jedes Kind kostenlos mitversichert. In der PKV zahlst du pro Kind einen eigenen Beitrag — für 20 Jahre und länger."
+            deepDive="Ein PKV-Kindertarif (Komfort-Niveau) kostet 150–250 €/Monat. Bei zwei Kindern: 300–500 €/Monat zusätzlich. Über 20 Jahre: 72.000–120.000 € allein für zwei Kinder in PKV-Beiträgen. In der GKV: 0 €, solange die Eltern GKV-versichert sind."
+          />
+          <EduCard
+            title="Elternzeit in der PKV — was passiert mit dem Beitrag?"
+            shortInfo={
+              <span>
+                Während der Elternzeit entfällt der <GlossaryTerm termKey="Arbeitgeberzuschuss">Arbeitgeberzuschuss</GlossaryTerm> komplett.
+                Du trägst den vollen PKV-Beitrag selbst oder wechselst temporär in den{' '}
+                <GlossaryTerm termKey="Basistarif">Basistarif</GlossaryTerm>.
+              </span>
+            }
+            deepDive={
+              <span>
+                In der Elternzeit entfällt der Arbeitgeberzuschuss vollständig — du zahlst 100 % des PKV-Beitrags aus eigener Tasche.
+                Bei 700 €/Monat Beitrag: statt 350 €, plötzlich 700 €. Als GKV-Versicherter bist du während des{' '}
+                <GlossaryTerm termKey="Elterngeld">Elterngeld</GlossaryTerm>-Bezugs beitragsfrei, wenn dein Partner GKV hat (
+                <GlossaryTerm termKey="BeitragsfreiheitGKV">Beitragsfreiheit in der GKV</GlossaryTerm>
+                ). PKV-Versicherte können temporär in den Basistarif wechseln (~400–500 €/Monat).
+              </span>
+            }
+          />
+        </div>
       </div>
     </div>
   );

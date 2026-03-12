@@ -3,11 +3,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step2Schema, type Step2Data } from '../../../schemas';
-import { Input, Checkbox } from '../../ui';
+import { Input, Checkbox, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import { PercentageInput, CurrencyInput, YearPicker } from '../fields';
 import { de } from '../../../i18n/de';
 import { CURRENT_YEAR } from '../../../config/constants';
 import type { GeplanteTeilzeit } from '../../../types/personal';
+import { getCareerTriggers, hasPkvTendenz } from '../../../engine/eduTriggers';
 
 export const Step2CareerPlanning: React.FC = () => {
   const {
@@ -22,6 +23,9 @@ export const Step2CareerPlanning: React.FC = () => {
     erwarteteRente,
     updateFormData,
     alter,
+    aktuelleVersicherung,
+    berufsstatus,
+    bruttoJahreseinkommen,
   } = useInsuranceStore();
 
   const {
@@ -60,6 +64,19 @@ export const Step2CareerPlanning: React.FC = () => {
   const watchedTeilzeiten = watch('geplanteTeilzeiten');
   const watchedRente = watch('erwarteteRente');
 
+  // Trigger-Logik
+  const pkvTendenz = hasPkvTendenz({
+    aktuelleVersicherung,
+    berufsstatus,
+    bruttoJahreseinkommen,
+  });
+  const triggers = getCareerTriggers({
+    sabbaticalGeplant: watchedSabbaticalGeplant ?? sabbaticalGeplant,
+    selbststaendigkeitGeplant: watchedSelbststaendigkeitGeplant ?? selbststaendigkeitGeplant,
+    erwarteteRente: watchedRente ?? erwarteteRente,
+    hasPkvTendenz: pkvTendenz,
+  });
+
   const minCareerYear = CURRENT_YEAR;
   const maxCareerYear = CURRENT_YEAR + (67 - alter);
 
@@ -96,6 +113,13 @@ export const Step2CareerPlanning: React.FC = () => {
           Planen Sie Ihre berufliche Zukunft. Diese Informationen helfen, Ihre Einkommensentwicklung zu projizieren.
         </p>
       </div>
+
+      <StepIntro
+        icon="💼"
+        text="Deine PKV-Prämie kennt kein Auf und Ab mit deinem Gehalt. Was heute erschwinglich ist, kann bei Sabbatical, Elternzeit oder im Rentenalter zur Falle werden."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <div className="space-y-6">
         {/* Gehaltsentwicklung */}
@@ -244,6 +268,39 @@ export const Step2CareerPlanning: React.FC = () => {
           >
             + Teilzeit hinzufügen
           </button>
+        </div>
+
+        <div className="mt-6 space-y-0">
+          <EduCard
+            title="Sabbatical & Teilzeit — der PKV-Starre-Effekt"
+            shortInfo={
+              <span>
+                In der GKV sinkt dein Beitrag automatisch mit deinem Gehalt. Die PKV-Prämie bleibt —
+                und der <GlossaryTerm termKey="Arbeitgeberzuschuss">Arbeitgeberzuschuss</GlossaryTerm> fällt weg.
+              </span>
+            }
+            deepDive="Wer in der PKV ein unbezahltes Sabbatical macht, trägt plötzlich 100 % des Beitrags selbst — der Arbeitgeberzuschuss (2026: max. 421,76 €/Monat) entfällt sofort. Bei 700 €/Monat Beitrag: statt 350 €, plötzlich 700 € — in einem Monat ohne Gehalt. In der GKV fällst du bei Sabbatical automatisch in die Familienversicherung (sofern Partner GKV hat) oder zahlst Mindestbeiträge."
+          />
+          <EduCard
+            title="Selbstständigkeit — der Punkt ohne Rückkehr"
+            shortInfo={
+              <span>
+                Selbstständige in der PKV zahlen den vollen Beitrag allein. Zurück in die GKV?
+                Fast unmöglich. Das <GlossaryTerm termKey="Krankentagegeld">Krankentagegeld</GlossaryTerm> wird plötzlich essentiell.
+              </span>
+            }
+            deepDive="Als Selbstständiger gibt es keinen Arbeitgeberzuschuss. Du zahlst den vollen Beitrag — bei einem Komfort-Tarif mit Krankentagegeld oft 800–1.000 €/Monat. Wer einmal als Selbstständiger in der PKV ist und unter 55 bleibt, kommt praktisch nicht mehr in die GKV zurück."
+          />
+          <EduCard
+            title="Die PKV-Falle im Rentenalter"
+            shortInfo={
+              <span>
+                Rentner in der <GlossaryTerm termKey="KVdR">KVdR</GlossaryTerm> zahlen nur auf ihre Rente Beiträge.
+                Wer die <GlossaryTerm termKey="NeunZehntelRegelung">9/10-Regelung</GlossaryTerm> nicht erfüllt, zahlt auf alles.
+              </span>
+            }
+            deepDive="Die KVdR gilt nur, wer in der zweiten Berufshälfte mindestens 9/10 der Zeit GKV-versichert war. Wer das nicht schafft, ist im Alter freiwillig gesetzlich versichert — und zahlt GKV-Beiträge auf die gesamte Einkommenssumme: Rente + Mieteinnahmen + Kapitalerträge. Beispiel: 2.000 € Rente + 1.000 € Mieteinnahmen = ~525 €/Monat GKV-Beitrag statt ~350 € in der KVdR."
+          />
         </div>
       </div>
     </div>

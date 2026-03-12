@@ -3,7 +3,8 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step8Schema, type Step8Data } from '../../../schemas/step8';
 import { useInsuranceStore } from '../../../store';
-import { Checkbox, Input } from '../../ui';
+import { Checkbox, Input, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
+import { getScenariosTriggers, hasPkvTendenz } from '../../../engine/eduTriggers';
 
 const Step8Scenarios: React.FC = () => {
   const {
@@ -13,6 +14,12 @@ const Step8Scenarios: React.FC = () => {
     arbeitslosigkeitDauerMonate,
     scheidung,
     schwereKrankheit,
+    aktuelleVersicherung,
+    berufsstatus,
+    bruttoJahreseinkommen,
+    familienstand,
+    partnerVersicherung,
+    vorerkrankungenKategorien,
     updateFormData,
     alter,
   } = useInsuranceStore();
@@ -57,6 +64,22 @@ const Step8Scenarios: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [watch, updateFormData]);
 
+  // Trigger-Logik
+  const pkvTendenz = hasPkvTendenz({ aktuelleVersicherung, berufsstatus, bruttoJahreseinkommen });
+  const watchedScheidung = watch('scheidung') ?? scheidung;
+  const watchedSchwereKrankheit = watch('schwereKrankheit') ?? schwereKrankheit;
+  const aktiveSzenarienAnzahl = [watchArbeitslosigkeit, watchedScheidung, watchedSchwereKrankheit].filter(Boolean).length;
+
+  const triggers = getScenariosTriggers({
+    arbeitslosigkeit: watchArbeitslosigkeit ?? arbeitslosigkeit,
+    scheidung: watchedScheidung,
+    schwerKrank: watchedSchwereKrankheit,
+    partnerFamilienversichert: familienstand !== 'ledig' && partnerVersicherung === 'gkv',
+    vorerkrankungenKategorien: vorerkrankungenKategorien ?? [],
+    hasPkvTendenz: pkvTendenz,
+    aktiveSzenarienAnzahl,
+  });
+
   const onSubmit = (data: Step8Data) => {
     updateFormData(data);
   };
@@ -72,6 +95,13 @@ const Step8Scenarios: React.FC = () => {
           bei der Einschätzung der langfristigen finanziellen Tragbarkeit.
         </p>
       </div>
+
+      <StepIntro
+        icon="🛡️"
+        text="Das Leben verläuft selten nach Plan. Wie sich PKV und GKV bei Arbeitslosigkeit, Scheidung oder schwerer Krankheit verhalten, unterscheidet sich dramatisch."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between">
         <div>
@@ -204,6 +234,34 @@ const Step8Scenarios: React.FC = () => {
           Lebensumständen entwickeln würden. Die Berechnungen bleiben aber
           hypothetisch und dienen als Entscheidungshilfe.
         </p>
+      </div>
+
+      <div className="mt-6 space-y-0">
+        <EduCard
+          title="Arbeitslosigkeit — der kritischste PKV-Moment"
+          shortInfo={
+            <span>
+              Wer arbeitslos wird und PKV hat, zahlt den vollen Beitrag aus eigener Tasche —
+              das Jobcenter zahlt nur den <GlossaryTerm termKey="ALG">ALG</GlossaryTerm>-Mindestbetrag.
+            </span>
+          }
+          deepDive="Bei ALG I übernimmt die BA den GKV-Beitrag vollständig. Bei PKV-Versicherten zahlt die BA nur den GKV-Mindestbeitrag (~400–500 €/Monat). Die Differenz zum tatsächlichen PKV-Beitrag muss selbst aufgebracht werden. Bei länger andauernder Arbeitslosigkeit (Bürgergeld) wird man in die GKV zwangsüberführt — PKV ruht, Altersrückstellungen bleiben erhalten."
+        />
+        <EduCard
+          title="Scheidung — wenn die Familienversicherung wegfällt"
+          shortInfo={
+            <span>
+              GKV-Mitglieder verlieren bei Scheidung die Familienversicherung sofort.
+              Es gibt ein <GlossaryTerm termKey="Sonderkuendigungsrecht">Sonderkündigungsrecht</GlossaryTerm>.
+            </span>
+          }
+          deepDive="Wer über den Partner familienversichert war und sich scheiden lässt, muss sofort eine eigene Versicherung abschließen. Als GKV-Mitglied: unkompliziert. Als früherer PKV-Mitversicherter: kann teuer werden. Im Scheidungsfall gibt es ein PKV-Sonderkündigungsrecht (Frist: 3 Monate)."
+        />
+        <EduCard
+          title="Schwere Krankheit — wer schützt dich besser?"
+          shortInfo="Beide Systeme leisten — aber die PKV schneller und umfassender. Die GKV ist das sicherere Netz."
+          deepDive="Bei schwerer Erkrankung: PKV bietet sofortige Facharzttermine, Chefarztbehandlung, modernste Methoden (auch Off-Label). GKV: genehmigt teure Behandlungen oft erst nach Antragsverfahren. Aber: In der GKV keine Kündigung oder Aufschlag wegen Krankheit. PKV-Leistungen können nach Vertragsschluss nicht mehr nachträglich verbessert werden (neue Gesundheitsprüfung nötig)."
+        />
       </div>
     </form>
   );

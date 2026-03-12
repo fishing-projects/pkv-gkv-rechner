@@ -3,9 +3,10 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step6Schema, type Step6Data } from '../../../schemas/step6';
 import { useInsuranceStore } from '../../../store';
-import { RadioGroup } from '../../ui';
+import { RadioGroup, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import { CurrencyInput } from '../fields';
 import type { RadioOption } from '../../ui/RadioGroup';
+import { getPreferencesTriggers } from '../../../engine/eduTriggers';
 
 const TARIFF_LEVEL_OPTIONS: RadioOption[] = [
   {
@@ -324,6 +325,10 @@ const Step6Preferences: React.FC = () => {
     partnerIndividuellBeitragsrueckerstattung,
     partnerBezSparbeitragMonatlich,
     partnerErwarteterBeitragsreduktionAlter,
+    alter,
+    geplanteKinder,
+    vorerkrankungenKategorien,
+    breErwartung,
     updateFormData,
   } = useInsuranceStore();
 
@@ -369,6 +374,17 @@ const Step6Preferences: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [watch, updateFormData]);
 
+  // Trigger-Logik
+  const triggers = getPreferencesTriggers({
+    tariffLevel: (watch('tariffLevel') ?? tariffLevel) as string,
+    geplanteKinderAnzahl: geplanteKinder?.length ?? 0,
+    selbstbeteiligung: (watch('selbstbeteiligung') ?? selbstbeteiligung ?? 0) as number,
+    vorerkrankungenKategorien: vorerkrankungenKategorien ?? [],
+    beOption: (watch('beOption') ?? beOption ?? 'none') as string,
+    alter,
+    breErwartung: breErwartung ?? 0,
+  });
+
   const onSubmit = (data: Step6Data) => {
     updateFormData(data);
   };
@@ -385,6 +401,13 @@ const Step6Preferences: React.FC = () => {
             : 'Wählen Sie Ihr gewünschtes Tarifniveau und legen Sie die finanziellen Konditionen fest.'}
         </p>
       </div>
+
+      <StepIntro
+        icon="⭐"
+        text="Der Tarif bestimmt nicht nur deine Leistungen, sondern auch deine finanzielle Flexibilität. Selbstbeteiligung und Beitragsentlastung sind die mächtigsten Stellschrauben."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       {isPaarModus ? (
         <>
@@ -417,6 +440,41 @@ const Step6Preferences: React.FC = () => {
           errors={errors}
         />
       )}
+
+      <div className="mt-6 space-y-0">
+        <EduCard
+          title="Basis, Komfort, Premium — was steckt dahinter?"
+          shortInfo="Basis deckt das Notwendige. Premium bringt maximalen Komfort. Die Unterschiede liegen nicht nur im Preis."
+          deepDive={
+            <div className="space-y-2">
+              <p><strong>Basis (~250–400 €/Monat):</strong> GKV-Niveau, kein Chefarzt, kein Einzelzimmer. Für: Junge Gesunde, die die PKV-Systematik wollen.</p>
+              <p><strong>Komfort (~400–600 €/Monat):</strong> Chefarzt + Zweibettzimmer, Heilpraktiker. Für: Die meisten Wechsler.</p>
+              <p><strong>Premium (~600–900 €/Monat):</strong> Einzelzimmer, weltweiter Schutz, keine Selbstbeteiligung. Für: Vielreisende, Familienversorger.</p>
+            </div>
+          }
+        />
+        <EduCard
+          title="Selbstbeteiligung — Beitrag senken durch Eigenverantwortung"
+          shortInfo={
+            <span>
+              Wer bereit ist, kleine Arztkosten selbst zu tragen, spart am Monatsbeitrag.
+              Kombiniert mit <GlossaryTerm termKey="BRE">Beitragsrückerstattung</GlossaryTerm> kann das attraktiv sein.
+            </span>
+          }
+          deepDive="Eine Selbstbeteiligung von 600 €/Jahr kann den Monatsbeitrag um 50–150 € senken. Du trägst die kleinen Rechnungen selbst, die PKV springt bei teuren Fällen ein. Die Selbstbeteiligung gilt pro Person. Bei guter Gesundheit + BRE ergibt sich oft ein günstiges Gesamtmodell."
+        />
+        <EduCard
+          title="Beitragsentlastungstarif — Investition in die Zukunft"
+          shortInfo={
+            <span>
+              Du zahlst heute etwas mehr — damit der{' '}
+              <GlossaryTerm termKey="Beitragsentlastungstarif">Beitragsentlastungstarif</GlossaryTerm>{' '}
+              deinen Rentenbeitrag drückt.
+            </span>
+          }
+          deepDive="Der BE-Tarif ist ein Zusatzbaustein: 30–80 €/Monat extra heute bauen Kapital auf, das ab Renteneintritt die PKV-Prämie um 200–400 €/Monat reduziert. Besonders sinnvoll unter 35 — je früher, desto mehr Kapital. Wer keinen BE-Tarif hat, zahlt die volle PKV-Prämie aus der Rente."
+        />
+      </div>
     </form>
   );
 };

@@ -3,12 +3,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step3Schema, type Step3Data } from '../../../schemas';
-import { Select, RadioGroup, Checkbox, Input, Button, Card } from '../../ui';
+import { Select, RadioGroup, Checkbox, Input, Button, Card, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
 import { CurrencyInput, YearPicker } from '../fields';
 import { de } from '../../../i18n/de';
 import { CURRENT_YEAR } from '../../../config/constants';
 import type { RadioOption } from '../../ui/RadioGroup';
 import type { Kind } from '../../../types/personal';
+import { getFamilyTriggers } from '../../../engine/eduTriggers';
 
 export const Step3FamilyStatus: React.FC = () => {
   const {
@@ -20,6 +21,7 @@ export const Step3FamilyStatus: React.FC = () => {
     heiratJahr,
     bestehendeKinder,
     rechnerModus,
+    aktuelleVersicherung,
     updateFormData,
     addKind,
     removeKind,
@@ -64,6 +66,15 @@ export const Step3FamilyStatus: React.FC = () => {
   const hasPartner = watchedFamilienstand === 'verheiratet' || watchedFamilienstand === 'lebenspartnerschaft';
   const isLedig = watchedFamilienstand === 'ledig';
   const isPaarModus = rechnerModus === 'paar';
+
+  // Trigger-Logik
+  const triggers = getFamilyTriggers({
+    partnerVorhanden: hasPartner,
+    partnerEinkommenJahr: watchedPartnerEinkommen ?? partnerEinkommen,
+    partnerVersicherung: (watch('partnerVersicherung') || partnerVersicherung) ?? '',
+    eigeneVersicherungTendenz: aktuelleVersicherung,
+    heiratGeplant: watchedHeiratGeplant ?? heiratGeplant,
+  });
 
   // Familienstand options
   const familienstandOptions: RadioOption[] = [
@@ -112,6 +123,13 @@ export const Step3FamilyStatus: React.FC = () => {
           Ihre Familiensituation hat großen Einfluss auf die Versicherungskosten, insbesondere durch die Familienversicherung in der GKV.
         </p>
       </div>
+
+      <StepIntro
+        icon="👨‍👩‍👧"
+        text="Ob dein Partner und Kinder kostenlos mitversichert sind oder nicht, kann den PKV/GKV-Vergleich um hunderte Euro pro Monat verschieben."
+      />
+
+      <ContextualAlert triggers={triggers} />
 
       <div className="space-y-6">
         {/* Familienstand */}
@@ -270,6 +288,32 @@ export const Step3FamilyStatus: React.FC = () => {
               {bestehendeKinder.length} {bestehendeKinder.length === 1 ? 'Kind' : 'Kinder'} vorhanden
             </p>
           )}
+        </div>
+
+        <div className="mt-6 space-y-0">
+          <EduCard
+            title="Familienversicherung — der größte GKV-Vorteil"
+            shortInfo={
+              <span>
+                Partner und Kinder ohne Einkommen sind in der GKV kostenlos mitversichert (
+                <GlossaryTerm termKey="Familienversicherung">Familienversicherung</GlossaryTerm>
+                ). In der PKV zahlt jeder seinen eigenen Beitrag.
+              </span>
+            }
+            deepDive={
+              <span>
+                Die gesetzliche Familienversicherung gilt, wenn der Partner max. 505 €/Monat (
+                <GlossaryTerm termKey="MinijobGrenze">Minijob-Grenze</GlossaryTerm>, 2026) verdient und nicht selbst PKV-versichert ist.
+                Kinder sind immer kostenlos mitversichert. In der PKV: Jeder Vertrag ist individuell.
+                Ein PKV-Kindertarif kostet 150–250 €/Monat, ein Partner-Tarif 200–600 €/Monat.
+              </span>
+            }
+          />
+          <EduCard
+            title="Das PKV/GKV-Mischpaar — wer zahlt was?"
+            shortInfo="Wenn ein Partner GKV, der andere PKV hat, hängt die Kinderversicherung vom Einkommen ab. Das ist komplizierter als es klingt."
+            deepDive="Bei gemischten Paaren gilt: Überschreitet der PKV-Versicherte die JAEG und verdient mehr als der GKV-Partner, kann das Kind nicht kostenlos in die GKV-Familienversicherung. Es muss entweder PKV-versichert (150–250 €/Monat) oder freiwillig GKV-Mitglied werden. Verdient der GKV-Partner mehr, greift die kostenlose Familienversicherung für das Kind."
+          />
         </div>
       </div>
     </div>
