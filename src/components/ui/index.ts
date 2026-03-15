@@ -49,3 +49,6 @@ export { GlossaryModal } from './GlossaryModal';
 
 export { ContextualAlert } from './ContextualAlert';
 export type { ContextualAlertProps } from './ContextualAlert';
+
+export { EduHint } from './EduHint';
+export type { EduHintProps } from './EduHint';

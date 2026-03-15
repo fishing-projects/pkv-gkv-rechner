@@ -7,7 +7,6 @@ export const step5Schema = z.object({
   vorerkrankungen: z.boolean(),
   vorerkrankungenKategorien: z.array(z.string()),
   raucher: z.boolean(),
-  geplantBehandlungen: z.boolean(),
   breErwartung: z
     .number()
     .min(10, 'Mindestens 10%')

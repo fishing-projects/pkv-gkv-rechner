@@ -4,9 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step3Schema, type Step3Data } from '../../../schemas';
 import { Select, RadioGroup, Checkbox, Input, Button, Card, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
-import { CurrencyInput, YearPicker } from '../fields';
+import { CurrencyInput } from '../fields';
 import { de } from '../../../i18n/de';
-import { CURRENT_YEAR } from '../../../config/constants';
 import type { RadioOption } from '../../ui/RadioGroup';
 import type { Kind } from '../../../types/personal';
 import { getFamilyTriggers } from '../../../engine/eduTriggers';
@@ -17,15 +16,12 @@ export const Step3FamilyStatus: React.FC = () => {
     partnerEinkommen,
     partnerVersicherung,
     partnerErwerbstaetig,
-    heiratGeplant,
-    heiratJahr,
     bestehendeKinder,
     rechnerModus,
     aktuelleVersicherung,
     updateFormData,
     addKind,
     removeKind,
-    alter,
   } = useInsuranceStore();
 
   const {
@@ -40,8 +36,6 @@ export const Step3FamilyStatus: React.FC = () => {
       partnerEinkommen,
       partnerVersicherung,
       partnerErwerbstaetig,
-      heiratGeplant,
-      heiratJahr,
       bestehendeKinder,
     },
     mode: 'onChange',
@@ -60,11 +54,8 @@ export const Step3FamilyStatus: React.FC = () => {
   // Watch specific fields for conditional rendering
   const watchedFamilienstand = watch('familienstand');
   const watchedPartnerEinkommen = watch('partnerEinkommen');
-  const watchedHeiratGeplant = watch('heiratGeplant');
-  const watchedHeiratJahr = watch('heiratJahr');
 
   const hasPartner = watchedFamilienstand === 'verheiratet' || watchedFamilienstand === 'lebenspartnerschaft';
-  const isLedig = watchedFamilienstand === 'ledig';
   const isPaarModus = rechnerModus === 'paar';
 
   // Trigger-Logik
@@ -73,7 +64,6 @@ export const Step3FamilyStatus: React.FC = () => {
     partnerEinkommenJahr: watchedPartnerEinkommen ?? partnerEinkommen,
     partnerVersicherung: (watch('partnerVersicherung') || partnerVersicherung) ?? '',
     eigeneVersicherungTendenz: aktuelleVersicherung,
-    heiratGeplant: watchedHeiratGeplant ?? heiratGeplant,
   });
 
   // Familienstand options
@@ -180,30 +170,6 @@ export const Step3FamilyStatus: React.FC = () => {
             <p className="text-sm text-blue-800">
               <strong>Paar-Modus:</strong> Einkommens- und Versicherungsdetails von Person B wurden in den vorherigen Schritten erfasst.
             </p>
-          </div>
-        )}
-
-        {/* Heirat geplant - nur wenn ledig */}
-        {isLedig && (
-          <div className="space-y-4">
-            <Checkbox
-              label="Heirat geplant"
-              description="Planen Sie in naher Zukunft zu heiraten?"
-              {...register('heiratGeplant')}
-            />
-
-            {watchedHeiratGeplant && (
-              <div className="pl-8">
-                <YearPicker
-                  label="Geplantes Heiratsjahr"
-                  value={watchedHeiratJahr}
-                  onChange={(value) => setValue('heiratJahr', value)}
-                  error={errors.heiratJahr?.message}
-                  minYear={CURRENT_YEAR}
-                  maxYear={CURRENT_YEAR + (67 - alter)}
-                />
-              </div>
-            )}
           </div>
         )}
 

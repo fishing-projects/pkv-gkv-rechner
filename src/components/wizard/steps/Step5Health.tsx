@@ -45,7 +45,6 @@ const Step5Health: React.FC = () => {
     vorerkrankungen,
     vorerkrankungenKategorien,
     raucher,
-    geplantBehandlungen,
     breErwartung,
     chefarzt,
     einzelzimmer,
@@ -71,7 +70,6 @@ const Step5Health: React.FC = () => {
       vorerkrankungen,
       vorerkrankungenKategorien,
       raucher,
-      geplantBehandlungen,
       breErwartung,
       chefarzt,
       einzelzimmer,
@@ -237,19 +235,6 @@ const Step5Health: React.FC = () => {
               {field.value}% bedeutet: Annahme, dass Sie in {field.value}% der Jahre gesund bleiben und eine Beitragsrückerstattung erhalten.
             </p>
           </div>
-        )}
-      />
-
-      <Controller
-        name="geplantBehandlungen"
-        control={control}
-        render={({ field }) => (
-          <Checkbox
-            label="Geplante medizinische Behandlungen"
-            description="z.B. Zahnersatz, Brille, geplante OP"
-            checked={field.value}
-            onChange={field.onChange}
-          />
         )}
       />
 

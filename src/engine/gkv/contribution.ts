@@ -20,7 +20,7 @@ export interface GKVMonthlyParams {
   employerContributes: boolean;
   /** Ist die Person freiwillig versichert (Selbstständige) */
   isFreiwillig?: boolean;
-  /** Zusatzbeitragssatz (default: Durchschnitt) */
+  /** Zusatzbeitragssatz (default: Durchschnitt); wächst mit gkvSteigerung */
   zusatzbeitrag?: number;
   /** Anzahl familienversicherter Personen (für Ersparnis-Berechnung) */
   familienversichertePersonen?: number;
@@ -30,6 +30,12 @@ export interface GKVMonthlyParams {
   isRentner?: boolean;
   /** Jahre seit Renteneintritt (für KVdR-Steigerung) */
   jahreSeitRente?: number;
+  /** KVdR-Voraussetzung (9/10-Regel) erfüllt; wenn false → freiwillig versichert */
+  erfuelltKVdR?: boolean;
+  /** Sonstige monatliche Einkünfte im Rentenalter (Miete, Kapital) */
+  sonstigeEinkuenfteRente?: number;
+  /** Dynamische BBG: wächst jährlich mit Gehaltsentwicklung (default: GKV_PARAMS.BBG_MONAT) */
+  dynamischeBBG?: number;
 }
 
 /**
@@ -55,21 +61,31 @@ export function calculateGKVMonthly(params: GKVMonthlyParams): YearlyGKV {
     familienversicherungErsparnis = 0,
     isRentner = false,
     jahreSeitRente = 0,
+    erfuelltKVdR = true,
+    sonstigeEinkuenfteRente = 0,
+    dynamischeBBG = GKV_PARAMS.BBG_MONAT,
   } = params;
 
-  // KVdR-Sonderberechnung für Rentner
-  if (isRentner) {
+  // KVdR-Sonderberechnung für Rentner (nur wenn 9/10-Regel erfüllt)
+  if (isRentner && erfuelltKVdR) {
     return calculateKVdR(params, jahreSeitRente);
   }
 
-  // Beitragsbemessungsgrenze anwenden
+  // Für freiwillig versicherte Rentner: Rente + sonstige Einkünfte als Bemessungsgrundlage
+  const effectiveIncome = isRentner && !erfuelltKVdR
+    ? monthlyGrossIncome + sonstigeEinkuenfteRente
+    : monthlyGrossIncome;
+
+  const effectiveIsFreiwillig = isFreiwillig || (isRentner && !erfuelltKVdR);
+
+  // Beitragsbemessungsgrenze anwenden (dynamisch, wächst mit Gehaltsentwicklung)
   const beitragspflichtigesEinkommen = Math.min(
-    monthlyGrossIncome,
-    GKV_PARAMS.BBG_MONAT
+    effectiveIncome,
+    dynamischeBBG
   );
 
   // Mindestbemessungsgrundlage für freiwillig Versicherte
-  const bemessungsgrundlage = isFreiwillig
+  const bemessungsgrundlage = effectiveIsFreiwillig
     ? Math.max(beitragspflichtigesEinkommen, GKV_PARAMS.MINDEST_BEMESSUNGSGRUNDLAGE)
     : beitragspflichtigesEinkommen;
 
@@ -80,7 +96,10 @@ export function calculateGKVMonthly(params: GKVMonthlyParams): YearlyGKV {
   let kvBeitragAN: number;
   let kvBeitragAG: number;
 
-  if (employerContributes) {
+  // Freiwillig versicherte Rentner ohne KVdR zahlen den vollen Beitrag selbst
+  const effectiveEmployerContributes = employerContributes && !(isRentner && !erfuelltKVdR);
+
+  if (effectiveEmployerContributes) {
     kvBeitragAN = bemessungsgrundlage * kvHalfSatz;
     kvBeitragAG = bemessungsgrundlage * kvHalfSatz;
   } else {
@@ -96,7 +115,7 @@ export function calculateGKVMonthly(params: GKVMonthlyParams): YearlyGKV {
   let pvBeitragAN: number;
   let pvBeitragAG: number;
 
-  if (employerContributes) {
+  if (effectiveEmployerContributes) {
     const pvAgSatz = isSachsen
       ? GKV_PARAMS.PV_AG_ANTEIL_SACHSEN
       : GKV_PARAMS.PV_AG_ANTEIL;
@@ -182,9 +201,11 @@ function calculateKVdR(params: GKVMonthlyParams, jahreSeitRente: number): Yearly
     monthlyGrossIncome, // = monatliche Rente
     familienversichertePersonen = 0,
     familienversicherungErsparnis = 0,
+    dynamischeBBG = GKV_PARAMS.BBG_MONAT,
   } = params;
 
-  const bemessungsgrundlage = monthlyGrossIncome; // Renten liegen typischerweise unter BBG
+  // BBG-Kappung explizit einhalten (Rente kann im Extremfall die BBG überschreiten)
+  const bemessungsgrundlage = Math.min(monthlyGrossIncome, dynamischeBBG);
 
   // KVdR-Gesamtsatz: 12,5% (inkl. KV + PV) mit jährlicher Steigerung von 1%
   const kvdRGesamtSatz = 0.125 * Math.pow(1.01, jahreSeitRente);

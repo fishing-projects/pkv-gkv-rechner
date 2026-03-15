@@ -64,11 +64,7 @@ function TarifwahlSektion({
   errors: ReturnType<typeof useForm<Step6Data>>['formState']['errors'];
 }) {
   const tariffField = prefix === '' ? 'tariffLevel' : 'partnerTariffLevel';
-  const sbField = prefix === '' ? 'selbstbeteiligung' : 'partnerSelbstbeteiligung';
   const beField = prefix === '' ? 'beOption' : 'partnerBeOption';
-  const bezField = prefix === '' ? 'bezSparbeitragMonatlich' : 'partnerBezSparbeitragMonatlich';
-  const reduktionField =
-    prefix === '' ? 'erwarteterBeitragsreduktionAlter' : 'partnerErwarteterBeitragsreduktionAlter';
 
   // Individuelle Felder
   const grundbetragField = prefix === '' ? 'individuellGrundbetrag' : 'partnerIndividuellGrundbetrag';
@@ -80,7 +76,6 @@ function TarifwahlSektion({
   const breField = prefix === '' ? 'individuellBeitragsrueckerstattung' : 'partnerIndividuellBeitragsrueckerstattung';
 
   const watchedTariff = watch(tariffField as keyof Step6Data) as string | undefined;
-  const watchedBeOption = watch(beField as keyof Step6Data) as string | undefined;
   const isIndividuell = watchedTariff === 'individuell';
 
   return (
@@ -223,22 +218,6 @@ function TarifwahlSektion({
       )}
 
       <Controller
-        name={sbField as keyof Step6Data}
-        control={control}
-        render={({ field }) => (
-          <CurrencyInput
-            label="Jährliche Selbstbeteiligung"
-            tooltip="Höhere Selbstbeteiligung bedeutet niedrigere monatliche Beiträge, aber höhere Kosten bei Behandlungen."
-            value={field.value as number}
-            onChange={field.onChange}
-            min={0}
-            max={5000}
-            error={(errors[sbField as keyof Step6Data] as { message?: string })?.message}
-          />
-        )}
-      />
-
-      <Controller
         name={beField as keyof Step6Data}
         control={control}
         render={({ field }) => (
@@ -254,46 +233,6 @@ function TarifwahlSektion({
           />
         )}
       />
-
-      {watchedBeOption !== 'none' && watchedBeOption !== undefined && (
-        <div className="pl-4 space-y-4 border-l-2 border-blue-200">
-          <p className="text-sm font-medium text-gray-700">Individuelle BEZ-Parameter (optional)</p>
-
-          <Controller
-            name={bezField as keyof Step6Data}
-            control={control}
-            render={({ field }) => (
-              <CurrencyInput
-                label="BEZ-Sparbeitrag monatlich"
-                tooltip="Ihr monatlicher Zusatzbeitrag für den Beitragsentlastungstarif (überschreibt den Standardwert)"
-                value={field.value as number}
-                onChange={field.onChange}
-                min={0}
-                max={500}
-                error={(errors[bezField as keyof Step6Data] as { message?: string })?.message}
-              />
-            )}
-          />
-
-          <Controller
-            name={reduktionField as keyof Step6Data}
-            control={control}
-            render={({ field }) => (
-              <CurrencyInput
-                label="Erwartete Beitragsreduktion ab Rentenalter (€/Monat)"
-                tooltip="Wie viel möchten Sie durch den BEZ-Tarif ab Rentenalter monatlich einsparen?"
-                value={field.value as number}
-                onChange={field.onChange}
-                min={0}
-                max={2000}
-                error={
-                  (errors[reduktionField as keyof Step6Data] as { message?: string })?.message
-                }
-              />
-            )}
-          />
-        </div>
-      )}
     </div>
   );
 }
@@ -303,7 +242,6 @@ const Step6Preferences: React.FC = () => {
     rechnerModus,
     tariffLevel,
     beOption,
-    selbstbeteiligung,
     individuellGrundbetrag,
     individuellPflegepflichtversicherung,
     individuellKrankenTagegeld,
@@ -311,11 +249,8 @@ const Step6Preferences: React.FC = () => {
     individuellGesetzlicherZuschlag,
     individuellBeitragsentlastungstarif,
     individuellBeitragsrueckerstattung,
-    bezSparbeitragMonatlich,
-    erwarteterBeitragsreduktionAlter,
     partnerTariffLevel,
     partnerBeOption,
-    partnerSelbstbeteiligung,
     partnerIndividuellGrundbetrag,
     partnerIndividuellPflegepflichtversicherung,
     partnerIndividuellKrankenTagegeld,
@@ -323,8 +258,6 @@ const Step6Preferences: React.FC = () => {
     partnerIndividuellGesetzlicherZuschlag,
     partnerIndividuellBeitragsentlastungstarif,
     partnerIndividuellBeitragsrueckerstattung,
-    partnerBezSparbeitragMonatlich,
-    partnerErwarteterBeitragsreduktionAlter,
     alter,
     geplanteKinder,
     vorerkrankungenKategorien,
@@ -342,7 +275,6 @@ const Step6Preferences: React.FC = () => {
     defaultValues: {
       tariffLevel,
       beOption,
-      selbstbeteiligung,
       individuellGrundbetrag,
       individuellPflegepflichtversicherung,
       individuellKrankenTagegeld,
@@ -350,11 +282,8 @@ const Step6Preferences: React.FC = () => {
       individuellGesetzlicherZuschlag,
       individuellBeitragsentlastungstarif,
       individuellBeitragsrueckerstattung,
-      bezSparbeitragMonatlich,
-      erwarteterBeitragsreduktionAlter,
       partnerTariffLevel,
       partnerBeOption,
-      partnerSelbstbeteiligung,
       partnerIndividuellGrundbetrag,
       partnerIndividuellPflegepflichtversicherung,
       partnerIndividuellKrankenTagegeld,
@@ -362,8 +291,6 @@ const Step6Preferences: React.FC = () => {
       partnerIndividuellGesetzlicherZuschlag,
       partnerIndividuellBeitragsentlastungstarif,
       partnerIndividuellBeitragsrueckerstattung,
-      partnerBezSparbeitragMonatlich,
-      partnerErwarteterBeitragsreduktionAlter,
     },
   });
 
@@ -378,7 +305,6 @@ const Step6Preferences: React.FC = () => {
   const triggers = getPreferencesTriggers({
     tariffLevel: (watch('tariffLevel') ?? tariffLevel) as string,
     geplanteKinderAnzahl: geplanteKinder?.length ?? 0,
-    selbstbeteiligung: (watch('selbstbeteiligung') ?? selbstbeteiligung ?? 0) as number,
     vorerkrankungenKategorien: vorerkrankungenKategorien ?? [],
     beOption: (watch('beOption') ?? beOption ?? 'none') as string,
     alter,

@@ -1,12 +1,10 @@
 import type { EduTrigger, AlertSeverity } from '../types/edu';
+import { GKV_PARAMS } from '../config/gkv-params';
 
 // ─── Hilfsfunktion ──────────────────────────────────────────────────────────
 const t = (id: string, severity: AlertSeverity, text: string): EduTrigger => ({
   id, severity, text,
 });
-
-// ─── PKV-Tendenz ────────────────────────────────────────────────────────────
-const JAEG_2026 = 77_400;
 
 export function hasPkvTendenz(params: {
   aktuelleVersicherung: string;
@@ -17,7 +15,7 @@ export function hasPkvTendenz(params: {
     params.aktuelleVersicherung === 'pkv' ||
     params.berufsstatus === 'selbststaendig' ||
     params.berufsstatus === 'freiberufler' ||
-    (params.berufsstatus === 'angestellt' && params.bruttoJahreseinkommen >= JAEG_2026)
+    (params.berufsstatus === 'angestellt' && params.bruttoJahreseinkommen >= GKV_PARAMS.JAEG)
   );
 }
 
@@ -54,7 +52,7 @@ export function getPersonalTriggers(params: {
   if (
     params.berufsstatus === 'angestellt' &&
     params.bruttoJahreseinkommen >= 70_000 &&
-    params.bruttoJahreseinkommen < JAEG_2026
+    params.bruttoJahreseinkommen < GKV_PARAMS.JAEG
   ) {
     triggers.push(t(
       'personal-jaeg-naehe',
@@ -65,7 +63,7 @@ export function getPersonalTriggers(params: {
 
   if (
     params.berufsstatus === 'angestellt' &&
-    params.bruttoJahreseinkommen < JAEG_2026
+    params.bruttoJahreseinkommen < GKV_PARAMS.JAEG
   ) {
     triggers.push(t(
       'personal-kein-pkv-zugang',
@@ -83,6 +81,8 @@ export function getCareerTriggers(params: {
   selbststaendigkeitGeplant: boolean;
   erwarteteRente: number;
   hasPkvTendenz: boolean;
+  erfuelltKVdR?: boolean;
+  sonstigeEinkuenfteRente?: number;
 }): EduTrigger[] {
   const triggers: EduTrigger[] = [];
 
@@ -102,7 +102,22 @@ export function getCareerTriggers(params: {
     ));
   }
 
-  if (params.erwarteteRente < 1_800) {
+  const erfuelltKVdR = params.erfuelltKVdR ?? true;
+  const sonstigeEinkuenfte = params.sonstigeEinkuenfteRente ?? 0;
+
+  if (!erfuelltKVdR && sonstigeEinkuenfte > 0) {
+    triggers.push(t(
+      'career-kvdr-freiwillig-einkuenfte',
+      'warning',
+      `Ohne KVdR-Berechtigung zahlst du als GKV-Rentner auf alle Einkünfte Beiträge — also auf Rente + ${sonstigeEinkuenfte} €/Monat sonstige Einkünfte. Das Modell berechnet den Effekt in der Projektion.`
+    ));
+  } else if (!erfuelltKVdR) {
+    triggers.push(t(
+      'career-kvdr-nicht-erfuellt',
+      'caution',
+      'Ohne KVdR-Berechtigung bist du als GKV-Rentner freiwillig versichert. Der Beitrag wird auf alle Einkünfte berechnet, nicht nur auf die Rente.'
+    ));
+  } else if (params.erwarteteRente < 1_800) {
     triggers.push(t(
       'career-rente-niedrig',
       'caution',
@@ -119,7 +134,6 @@ export function getFamilyTriggers(params: {
   partnerEinkommenJahr: number;
   partnerVersicherung: string;
   eigeneVersicherungTendenz: string;
-  heiratGeplant: boolean;
 }): EduTrigger[] {
   const triggers: EduTrigger[] = [];
   const MINIJOB_GRENZE_JAHR = 6_060;
@@ -145,14 +159,6 @@ export function getFamilyTriggers(params: {
       'family-mischpaar',
       'info',
       'Ihr seid ein gemischtes Paar (GKV + PKV). Die Kinderversicherung hängt davon ab, wer mehr verdient.'
-    ));
-  }
-
-  if (params.heiratGeplant && params.partnerVorhanden && params.partnerVersicherung === 'gkv') {
-    triggers.push(t(
-      'family-heirat-gkv',
-      'info',
-      'Nach der Heirat kann dein Partner unter bestimmten Bedingungen kostenlos in deine GKV-Familienversicherung wechseln.'
     ));
   }
 
@@ -247,7 +253,6 @@ export function getHealthTriggers(params: {
 export function getPreferencesTriggers(params: {
   tariffLevel: string;
   geplanteKinderAnzahl: number;
-  selbstbeteiligung: number;
   vorerkrankungenKategorien: string[];
   beOption: string;
   alter: number;
@@ -260,14 +265,6 @@ export function getPreferencesTriggers(params: {
       'pref-premium-kinder',
       'caution',
       'Premium-Tarif + PKV-Kinder-Beiträge summieren sich schnell auf 1.000 €+/Monat. Prüfe, ob Komfort für dich ausreicht.'
-    ));
-  }
-
-  if (params.selbstbeteiligung > 0 && params.vorerkrankungenKategorien.length > 0) {
-    triggers.push(t(
-      'pref-sb-vorerkrankung',
-      'caution',
-      'Mit Vorerkrankungen kann hohe Selbstbeteiligung teuer werden — du zahlst öfter aus eigener Tasche.'
     ));
   }
 
@@ -293,12 +290,7 @@ export function getPreferencesTriggers(params: {
 // ─── Step: scenarios ────────────────────────────────────────────────────────
 export function getScenariosTriggers(params: {
   arbeitslosigkeit: boolean;
-  scheidung: boolean;
-  schwerKrank: boolean;
-  partnerFamilienversichert: boolean;
-  vorerkrankungenKategorien: string[];
   hasPkvTendenz: boolean;
-  aktiveSzenarienAnzahl: number;
 }): EduTrigger[] {
   const triggers: EduTrigger[] = [];
 
@@ -307,30 +299,6 @@ export function getScenariosTriggers(params: {
       'szenario-arbeitslos',
       'warning',
       'In der Arbeitslosigkeit zahlt die BA nur den GKV-Mindestbeitrag zur PKV. Die Differenz zu deinem Tarif (~300 €+) trägst du selbst.'
-    ));
-  }
-
-  if (params.scheidung && params.partnerFamilienversichert) {
-    triggers.push(t(
-      'szenario-scheidung',
-      'caution',
-      'Bei Scheidung endet die GKV-Familienversicherung sofort. Du brauchst innerhalb von 3 Monaten eine eigene Versicherung.'
-    ));
-  }
-
-  if (params.schwerKrank && params.vorerkrankungenKategorien.length > 0) {
-    triggers.push(t(
-      'szenario-krank',
-      'info',
-      'Bei bestehenden Vorerkrankungen bietet die GKV Aufnahme ohne Gesundheitsprüfung und ohne Aufschläge. Die PKV prüft individuell — bei gutem Gesundheitsprofil teils mit besseren Konditionen.'
-    ));
-  }
-
-  if (params.aktiveSzenarienAnzahl >= 2) {
-    triggers.push(t(
-      'szenario-mehrere',
-      'caution',
-      'Du hast mehrere Risikofälle ausgewählt. Das Modell berechnet den kumulativen Effekt — das kann das Ergebnis stark verändern.'
     ));
   }
 

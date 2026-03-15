@@ -6,6 +6,7 @@
  */
 import { CURRENT_YEAR, PROJECTION_END_AGE } from '../../config/constants';
 import { PKV_PARAMS } from '../../config/pkv-params';
+import { GKV_PARAMS } from '../../config/gkv-params';
 import type {
   LifePhase,
   YearlyGKV,
@@ -68,6 +69,13 @@ export function calculateProjection(
       (c) => c.age < 25 && !c.eigeneVersicherung
     ).length;
 
+    // Dynamische BBG: wächst parallel zur Gehaltsentwicklung
+    // (In Deutschland ist die BBG an die allgemeine Lohnentwicklung gekoppelt)
+    const dynamischeBBG = GKV_PARAMS.BBG_MONAT * Math.pow(1 + scenario.gehaltsentwicklung, yearsSinceStart);
+
+    // Dynamischer Zusatzbeitrag: wächst mit gkvSteigerung (modelliert systemische GKV-Kostenanstiege)
+    const dynamischerZusatzbeitrag = GKV_PARAMS.ZUSATZBEITRAG_DURCHSCHNITT * Math.pow(1 + scenario.gkvSteigerung, yearsSinceStart);
+
     // --- GKV berechnen ---
     const gkv = calculateGKVForYear({
       phase,
@@ -78,6 +86,8 @@ export function calculateProjection(
       children,
       yearsSinceStart,
       scenario,
+      dynamischeBBG,
+      dynamischerZusatzbeitrag,
     });
 
     // --- PKV berechnen ---
@@ -92,12 +102,9 @@ export function calculateProjection(
       scenario,
     });
 
-    // GKV-Steigerung auf die Basisbeiträge anwenden
-    // Ausnahme: KVdR hat eigene Steigerungslogik (1% p.a. seit Renteneintritt)
-    const isKVdR = phase.type === 'retirement';
-    const gkvWithGrowth = isKVdR
-      ? gkv // KVdR-Steigerung bereits in calculateKVdR eingerechnet
-      : applyGKVGrowth(gkv, yearsSinceStart, scenario.gkvSteigerung);
+    // GKV-Wachstum ist nun vollständig über dynamischeBBG + dynamischerZusatzbeitrag modelliert.
+    // applyGKVGrowth() entfällt, um Doppel-Verbeitragung des Gehaltsanstiegs zu verhindern.
+    const gkvWithGrowth = gkv;
 
     // Jahresbeträge
     const gkvJahr = gkvWithGrowth.gesamtAN * 12;
@@ -157,6 +164,8 @@ interface GKVYearParams {
   children: ChildAtYear[];
   yearsSinceStart: number;
   scenario: ScenarioParams;
+  dynamischeBBG: number;
+  dynamischerZusatzbeitrag: number;
 }
 
 interface PKVYearParams {
@@ -171,7 +180,7 @@ interface PKVYearParams {
 }
 
 function calculateGKVForYear(params: GKVYearParams): YearlyGKV {
-  const { phase, formData, monthlyIncome, age, kinderUnter25, children } = params;
+  const { phase, formData, monthlyIncome, age, kinderUnter25, children, dynamischeBBG, dynamischerZusatzbeitrag } = params;
 
   // Elternzeit: Sonderberechnung
   if (phase.type === 'elternzeit') {
@@ -182,6 +191,7 @@ function calculateGKVForYear(params: GKVYearParams): YearlyGKV {
       age,
       kinderUnter25,
       bundesland: formData.personal.bundesland,
+      zusatzbeitrag: dynamischerZusatzbeitrag,
     });
   }
 
@@ -203,6 +213,8 @@ function calculateGKVForYear(params: GKVYearParams): YearlyGKV {
   // KVdR-Berechnung für Rentner
   const isRentner = phase.type === 'retirement';
   const jahreSeitRente = isRentner ? age - formData.career.renteneintrittsalter : 0;
+  const erfuelltKVdR = formData.career.erfuelltKVdR ?? true;
+  const sonstigeEinkuenfteRente = formData.career.sonstigeEinkuenfteRente ?? 0;
 
   return calculateGKVMonthly({
     monthlyGrossIncome: monthlyIncome,
@@ -211,10 +223,14 @@ function calculateGKVForYear(params: GKVYearParams): YearlyGKV {
     bundesland: formData.personal.bundesland,
     employerContributes: phase.employerContributes,
     isFreiwillig,
+    zusatzbeitrag: dynamischerZusatzbeitrag,
     familienversichertePersonen: famResult.familienversichertePersonen,
     familienversicherungErsparnis: famResult.monatlicheErsparnis,
     isRentner,
     jahreSeitRente,
+    erfuelltKVdR,
+    sonstigeEinkuenfteRente,
+    dynamischeBBG,
   });
 }
 
@@ -236,7 +252,7 @@ function calculatePKVForYear(params: PKVYearParams): PKVMonthlyResult {
   const { phase, formData, eintrittsalter, age, children, kinderUnter25: _kinderUnter25, yearsSinceStart, scenario } = params;
 
   // PKV-Prämie berechnen (individuell oder Tarif-Tabelle)
-  let premiumResult: ReturnType<typeof calculatePKVMonthlyPremium>;
+  let premiumResult: ReturnType<typeof calculatePKVMonthlyPremium> & { ppv?: number };
   if (formData.preferences.tariffLevel === 'individuell') {
     const prefs = formData.preferences;
     premiumResult = calculatePKVPremiumIndividuell({
@@ -275,7 +291,7 @@ function calculatePKVForYear(params: PKVYearParams): PKVMonthlyResult {
   const monatlicheRente = phase.type === 'retirement' ? formData.finance.erwarteteRente : 0;
   const subsidy = calculateEmployerSubsidy({
     actualPremiumKV: premiumResult.gesamtPraemie,
-    actualPremiumPV: PKV_PARAMS.PV_PRIVAT_MAX,
+    actualPremiumPV: premiumResult.ppv ?? PKV_PARAMS.PPV_DURCHSCHNITT,
     phaseType: phase.type,
     monatlicheRente,
   });
@@ -325,9 +341,13 @@ function calculateIncomeForYear(
   yearsSinceStart: number,
   gehaltsentwicklung: number
 ): number {
-  // Ruhestand: Rente wächst mit Inflation (vereinfacht)
+  // Ruhestand: Rente wächst jährlich um 1,5% (Rentenanpassungsrate)
   if (phase.type === 'retirement') {
-    return formData.finance.erwarteteRente * 12;
+    const renteneintrittsalter = formData.career.renteneintrittsalter;
+    const currentAge = formData.personal.alter + yearsSinceStart;
+    const jahreSeitRente = Math.max(0, currentAge - renteneintrittsalter);
+    const RENTENANPASSUNG = 0.015;
+    return formData.finance.erwarteteRente * 12 * Math.pow(1 + RENTENANPASSUNG, jahreSeitRente);
   }
 
   // Elternzeit: Kein reguläres Einkommen (ggf. Teilzeit)
@@ -389,27 +409,6 @@ function getChildrenAtYear(
   return children;
 }
 
-/**
- * Wendet die GKV-Beitragssteigerung auf die Basisbeiträge an.
- */
-function applyGKVGrowth(
-  gkv: YearlyGKV,
-  yearsSinceStart: number,
-  gkvSteigerung: number
-): YearlyGKV {
-  const factor = Math.pow(1 + gkvSteigerung, yearsSinceStart);
-  return {
-    kvBeitragAN: round2(gkv.kvBeitragAN * factor),
-    kvBeitragAG: round2(gkv.kvBeitragAG * factor),
-    pvBeitragAN: round2(gkv.pvBeitragAN * factor),
-    pvBeitragAG: round2(gkv.pvBeitragAG * factor),
-    gesamtAN: round2(gkv.gesamtAN * factor),
-    gesamtAG: round2(gkv.gesamtAG * factor),
-    gesamt: round2(gkv.gesamt * factor),
-    familienversichertePersonen: gkv.familienversichertePersonen,
-    familienversicherungErsparnis: round2(gkv.familienversicherungErsparnis * factor),
-  };
-}
 
 function toYearlyGKV(monthly: YearlyGKV): YearlyGKV {
   return {

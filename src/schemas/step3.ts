@@ -9,26 +9,16 @@ const kindSchema = z.object({
   inAusbildung: z.boolean(),
 });
 
-export const step3Schema = z
-  .object({
-    familienstand: z.enum(['ledig', 'verheiratet', 'lebenspartnerschaft', 'geschieden'], {
-      message: 'Familienstand ist erforderlich',
-    }),
-    partnerEinkommen: z
-      .number()
-      .min(0, 'Einkommen darf nicht negativ sein'),
-    partnerVersicherung: z.enum(['gkv', 'pkv', 'keine']),
-    partnerErwerbstaetig: z.boolean(),
-    heiratGeplant: z.boolean(),
-    heiratJahr: z.number().nullable(),
-    bestehendeKinder: z.array(kindSchema),
-  })
-  .refine(
-    (data) => !data.heiratGeplant || data.heiratJahr !== null,
-    {
-      message: 'Geplantes Heiratsjahr ist erforderlich',
-      path: ['heiratJahr'],
-    },
-  );
+export const step3Schema = z.object({
+  familienstand: z.enum(['ledig', 'verheiratet', 'lebenspartnerschaft', 'geschieden'], {
+    message: 'Familienstand ist erforderlich',
+  }),
+  partnerEinkommen: z
+    .number()
+    .min(0, 'Einkommen darf nicht negativ sein'),
+  partnerVersicherung: z.enum(['gkv', 'pkv', 'keine']),
+  partnerErwerbstaetig: z.boolean(),
+  bestehendeKinder: z.array(kindSchema),
+});
 
 export type Step3Data = z.infer<typeof step3Schema>;

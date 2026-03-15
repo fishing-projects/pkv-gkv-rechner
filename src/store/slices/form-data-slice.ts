@@ -38,14 +38,14 @@ export interface FormDataState {
   sabbaticalDauerMonate: number;
   geplanteTeilzeiten: GeplanteTeilzeit[];
   erwarteteRente: number;
+  erfuelltKVdR: boolean;
+  sonstigeEinkuenfteRente: number;
 
   // Step 3 - Family
   familienstand: Familienstand;
   partnerEinkommen: number;
   partnerVersicherung: VersicherungsStatus;
   partnerErwerbstaetig: boolean;
-  heiratGeplant: boolean;
-  heiratJahr: number | null;
   bestehendeKinder: Kind[];
 
   // Step 4 - Family Planning
@@ -57,7 +57,6 @@ export interface FormDataState {
   vorerkrankungen: boolean;
   vorerkrankungenKategorien: string[];
   raucher: boolean;
-  geplantBehandlungen: boolean;
   breErwartung: BreErwartung;
   chefarzt: boolean;
   einzelzimmer: boolean;
@@ -70,7 +69,6 @@ export interface FormDataState {
   // Step 6 - PKV-Tarifwahl (konsolidiert)
   tariffLevel: TariffLevel;
   beOption: BeOption;
-  selbstbeteiligung: number;
   individuellGrundbetrag: number | null;
   individuellPflegepflichtversicherung: number | null;
   individuellKrankenTagegeld: number | null;
@@ -78,19 +76,12 @@ export interface FormDataState {
   individuellGesetzlicherZuschlag: number | null;
   individuellBeitragsentlastungstarif: number | null;
   individuellBeitragsrueckerstattung: number | null;
-  bezSparbeitragMonatlich: number;
-  erwarteterBeitragsreduktionAlter: number;
 
   // risikobereitschaft: Konstante 5 (kein eigener Step mehr)
   risikobereitschaft: number;
 
   // Step 7 - Scenarios
-  gehaltsstagnation: boolean;
   arbeitslosigkeit: boolean;
-  arbeitslosigkeitJahr: number | null;
-  arbeitslosigkeitDauerMonate: number;
-  scheidung: boolean;
-  schwereKrankheit: boolean;
 
   // Partner-Daten (Paar-Modus)
   partnerAlter: number;
@@ -108,7 +99,6 @@ export interface FormDataState {
   partnerBreErwartung: BreErwartung;
   partnerTariffLevel: TariffLevel;
   partnerBeOption: BeOption;
-  partnerSelbstbeteiligung: number;
   partnerErwarteteRente: number;
   partnerGeplanteTeilzeiten: GeplanteTeilzeit[];
   partnerSabbaticalGeplant: boolean;
@@ -132,8 +122,6 @@ export interface FormDataState {
   partnerIndividuellGesetzlicherZuschlag: number | null;
   partnerIndividuellBeitragsentlastungstarif: number | null;
   partnerIndividuellBeitragsrueckerstattung: number | null;
-  partnerBezSparbeitragMonatlich: number;
-  partnerErwarteterBeitragsreduktionAlter: number;
 }
 
 export interface FormDataSlice extends FormDataState {
@@ -174,14 +162,14 @@ export const initialFormDataState: FormDataState = {
   sabbaticalDauerMonate: 6,
   geplanteTeilzeiten: [],
   erwarteteRente: 1500,
+  erfuelltKVdR: true,
+  sonstigeEinkuenfteRente: 0,
 
   // Step 3
   familienstand: 'ledig',
   partnerEinkommen: 0,
   partnerVersicherung: 'gkv',
   partnerErwerbstaetig: false,
-  heiratGeplant: false,
-  heiratJahr: null,
   bestehendeKinder: [],
 
   // Step 4
@@ -193,7 +181,6 @@ export const initialFormDataState: FormDataState = {
   vorerkrankungen: false,
   vorerkrankungenKategorien: [],
   raucher: false,
-  geplantBehandlungen: false,
   breErwartung: 80,
   chefarzt: false,
   einzelzimmer: false,
@@ -206,7 +193,6 @@ export const initialFormDataState: FormDataState = {
   // Step 6 - PKV-Tarifwahl
   tariffLevel: 'komfort',
   beOption: 'none' as BeOption,
-  selbstbeteiligung: 600,
   individuellGrundbetrag: null,
   individuellPflegepflichtversicherung: null,
   individuellKrankenTagegeld: null,
@@ -214,19 +200,12 @@ export const initialFormDataState: FormDataState = {
   individuellGesetzlicherZuschlag: null,
   individuellBeitragsentlastungstarif: null,
   individuellBeitragsrueckerstattung: null,
-  bezSparbeitragMonatlich: 0,
-  erwarteterBeitragsreduktionAlter: 0,
 
   // risikobereitschaft: Konstante
   risikobereitschaft: 5,
 
   // Step 7 (Szenarien)
-  gehaltsstagnation: false,
   arbeitslosigkeit: false,
-  arbeitslosigkeitJahr: null,
-  arbeitslosigkeitDauerMonate: 12,
-  scheidung: false,
-  schwereKrankheit: false,
 
   // Partner-Daten
   partnerAlter: 30,
@@ -244,7 +223,6 @@ export const initialFormDataState: FormDataState = {
   partnerBreErwartung: 80,
   partnerTariffLevel: 'komfort',
   partnerBeOption: 'none' as BeOption,
-  partnerSelbstbeteiligung: 600,
   partnerErwarteteRente: 1200,
   partnerGeplanteTeilzeiten: [],
   partnerSabbaticalGeplant: false,
@@ -268,8 +246,6 @@ export const initialFormDataState: FormDataState = {
   partnerIndividuellGesetzlicherZuschlag: null,
   partnerIndividuellBeitragsentlastungstarif: null,
   partnerIndividuellBeitragsrueckerstattung: null,
-  partnerBezSparbeitragMonatlich: 0,
-  partnerErwarteterBeitragsreduktionAlter: 0,
 };
 
 export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSlice> = (set, get) => ({
@@ -351,14 +327,14 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         sabbaticalJahr: s.sabbaticalJahr,
         sabbaticalDauerMonate: s.sabbaticalDauerMonate,
         geplanteTeilzeiten: s.geplanteTeilzeiten,
+        erfuelltKVdR: s.erfuelltKVdR,
+        sonstigeEinkuenfteRente: s.sonstigeEinkuenfteRente,
       },
       family: {
         familienstand: s.familienstand,
         partnerEinkommen: s.partnerEinkommen,
         partnerVersicherung: s.partnerVersicherung,
         partnerErwerbstaetig: s.partnerErwerbstaetig,
-        heiratGeplant: s.heiratGeplant,
-        heiratJahr: s.heiratJahr,
         bestehendeKinder: s.bestehendeKinder,
       },
       familyPlanning: {
@@ -370,7 +346,6 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         vorerkrankungen: s.vorerkrankungen,
         vorerkrankungenKategorien: s.vorerkrankungenKategorien,
         raucher: s.raucher,
-        geplantBehandlungen: s.geplantBehandlungen,
         breErwartung: s.breErwartung,
       },
       preferences: {
@@ -383,8 +358,6 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         schnelleFacharzttermine: s.schnelleFacharzttermine,
         vorsorgeExtra: s.vorsorgeExtra,
         beOption: s.beOption,
-        bezSparbeitragMonatlich: s.bezSparbeitragMonatlich,
-        erwarteterBeitragsreduktionAlter: s.erwarteterBeitragsreduktionAlter,
         individuellGrundbetrag: s.individuellGrundbetrag,
         individuellPflegepflichtversicherung: s.individuellPflegepflichtversicherung,
         individuellKrankenTagegeld: s.individuellKrankenTagegeld,
@@ -394,17 +367,11 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         individuellBeitragsrueckerstattung: s.individuellBeitragsrueckerstattung,
       },
       finance: {
-        selbstbeteiligung: s.selbstbeteiligung,
         risikobereitschaft: s.risikobereitschaft,
         erwarteteRente: s.erwarteteRente,
       },
       scenario: {
-        gehaltsstagnation: s.gehaltsstagnation,
         arbeitslosigkeit: s.arbeitslosigkeit,
-        arbeitslosigkeitJahr: s.arbeitslosigkeitJahr,
-        arbeitslosigkeitDauerMonate: s.arbeitslosigkeitDauerMonate,
-        scheidung: s.scheidung,
-        schwereKrankheit: s.schwereKrankheit,
       },
     };
   },
@@ -429,14 +396,14 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         sabbaticalJahr: s.partnerSabbaticalJahr,
         sabbaticalDauerMonate: s.partnerSabbaticalDauerMonate,
         geplanteTeilzeiten: s.partnerGeplanteTeilzeiten,
+        erfuelltKVdR: true,
+        sonstigeEinkuenfteRente: 0,
       },
       family: {
         familienstand: s.familienstand,
         partnerEinkommen: s.bruttoJahreseinkommen,
         partnerVersicherung: 'gkv', // Wird pro Konstellation ueberschrieben
         partnerErwerbstaetig: true,
-        heiratGeplant: false,
-        heiratJahr: null,
         bestehendeKinder: s.bestehendeKinder,
       },
       familyPlanning: {
@@ -448,7 +415,6 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         vorerkrankungen: s.partnerVorerkrankungen,
         vorerkrankungenKategorien: s.partnerVorerkrankungenKategorien,
         raucher: s.partnerRaucher,
-        geplantBehandlungen: false,
         breErwartung: s.partnerBreErwartung,
       },
       preferences: {
@@ -461,8 +427,6 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         schnelleFacharzttermine: s.partnerSchnelleFacharzttermine,
         vorsorgeExtra: s.partnerVorsorgeExtra,
         beOption: s.partnerBeOption,
-        bezSparbeitragMonatlich: s.partnerBezSparbeitragMonatlich,
-        erwarteterBeitragsreduktionAlter: s.partnerErwarteterBeitragsreduktionAlter,
         individuellGrundbetrag: s.partnerIndividuellGrundbetrag,
         individuellPflegepflichtversicherung: s.partnerIndividuellPflegepflichtversicherung,
         individuellKrankenTagegeld: s.partnerIndividuellKrankenTagegeld,
@@ -472,17 +436,11 @@ export const createFormDataSlice: StateCreator<FormDataSlice, [], [], FormDataSl
         individuellBeitragsrueckerstattung: s.partnerIndividuellBeitragsrueckerstattung,
       },
       finance: {
-        selbstbeteiligung: s.partnerSelbstbeteiligung,
         risikobereitschaft: 5,
         erwarteteRente: s.partnerErwarteteRente,
       },
       scenario: {
-        gehaltsstagnation: s.gehaltsstagnation,
         arbeitslosigkeit: false,
-        arbeitslosigkeitJahr: null,
-        arbeitslosigkeitDauerMonate: 12,
-        scheidung: false,
-        schwereKrankheit: false,
       },
     };
   },

@@ -28,13 +28,6 @@ export interface GeplanteTeilzeit {
   bruttoJahresgehalt: number;
 }
 
-export interface ElternzeitPlan {
-  kindIndex: number;
-  dauerMonate: number;
-  partnerDauerMonate: number;
-  teilzeit: boolean;
-  teilzeitProzent: number;
-}
 
 export interface PersonalData {
   alter: number;
@@ -54,6 +47,10 @@ export interface CareerData {
   sabbaticalJahr: number | null;
   sabbaticalDauerMonate: number;
   geplanteTeilzeiten: GeplanteTeilzeit[];
+  /** KVdR-Voraussetzung (9/10-Regel) erfüllt; Default true für typische Angestellte */
+  erfuelltKVdR: boolean;
+  /** Sonstige monatliche Einkünfte im Rentenalter (Miete, Kapital) in EUR */
+  sonstigeEinkuenfteRente: number;
 }
 
 export interface FamilyData {
@@ -61,8 +58,6 @@ export interface FamilyData {
   partnerEinkommen: number;
   partnerVersicherung: VersicherungsStatus;
   partnerErwerbstaetig: boolean;
-  heiratGeplant: boolean;
-  heiratJahr: number | null;
   bestehendeKinder: Kind[];
 }
 
@@ -76,7 +71,6 @@ export interface HealthData {
   vorerkrankungen: boolean;
   vorerkrankungenKategorien: string[];
   raucher: boolean;
-  geplantBehandlungen: boolean;
   breErwartung: BreErwartung;
 }
 
@@ -92,8 +86,6 @@ export interface PreferencesData {
   schnelleFacharzttermine: number; // Wichtigkeit 1-10
   vorsorgeExtra: number; // Wichtigkeit 1-10
   beOption: BeOption;
-  bezSparbeitragMonatlich: number;
-  erwarteterBeitragsreduktionAlter: number;
   // Individuelle Tarif-Bausteine (nur bei tariffLevel === 'individuell')
   individuellGrundbetrag: number | null;
   individuellPflegepflichtversicherung: number | null;
@@ -105,18 +97,12 @@ export interface PreferencesData {
 }
 
 export interface FinanceData {
-  selbstbeteiligung: number;
   risikobereitschaft: number; // 1-10, konstant 5
   erwarteteRente: number;
 }
 
 export interface ScenarioConfig {
-  gehaltsstagnation: boolean;
   arbeitslosigkeit: boolean;
-  arbeitslosigkeitJahr: number | null;
-  arbeitslosigkeitDauerMonate: number;
-  scheidung: boolean;
-  schwereKrankheit: boolean;
 }
 
 /** Alle Formulardaten zusammen */
