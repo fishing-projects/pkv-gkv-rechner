@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  label: string;
+  label: React.ReactNode;
   description?: string;
   error?: string;
   className?: string;
@@ -9,7 +9,7 @@ interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>
 
 const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   ({ label, description, error, className = '', id, ...props }, ref) => {
-    const checkboxId = id || label.toLowerCase().replace(/\s+/g, '-');
+    const checkboxId = id || (typeof label === 'string' ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
     return (
       <div className={`${className}`}>
@@ -31,7 +31,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
                 disabled:cursor-not-allowed disabled:opacity-50
               "
               aria-describedby={
-                description ? `${checkboxId}-desc` : undefined
+                description && checkboxId ? `${checkboxId}-desc` : undefined
               }
               aria-invalid={!!error}
               {...props}
@@ -56,7 +56,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             </span>
             {description && (
               <p
-                id={`${checkboxId}-desc`}
+                id={checkboxId ? `${checkboxId}-desc` : undefined}
                 className="mt-0.5 text-xs text-gray-500"
               >
                 {description}

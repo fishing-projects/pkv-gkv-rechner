@@ -252,7 +252,7 @@ function calculatePKVForYear(params: PKVYearParams): PKVMonthlyResult {
   const { phase, formData, eintrittsalter, age, children, kinderUnter25: _kinderUnter25, yearsSinceStart, scenario } = params;
 
   // PKV-Prämie berechnen (individuell oder Tarif-Tabelle)
-  let premiumResult: ReturnType<typeof calculatePKVMonthlyPremium> & { ppv?: number };
+  let premiumResult: Omit<ReturnType<typeof calculatePKVMonthlyPremium>, 'ppv'> & { ppv?: number };
   if (formData.preferences.tariffLevel === 'individuell') {
     const prefs = formData.preferences;
     premiumResult = calculatePKVPremiumIndividuell({

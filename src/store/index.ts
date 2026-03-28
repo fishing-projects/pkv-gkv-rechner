@@ -51,8 +51,6 @@ export const useInsuranceStore = create<AppStore>()(
           partnerEinkommen: state.partnerEinkommen,
           partnerVersicherung: state.partnerVersicherung,
           partnerErwerbstaetig: state.partnerErwerbstaetig,
-          heiratGeplant: state.heiratGeplant,
-          heiratJahr: state.heiratJahr,
           bestehendeKinder: state.bestehendeKinder,
 
           // Step 4
@@ -64,7 +62,6 @@ export const useInsuranceStore = create<AppStore>()(
           vorerkrankungen: state.vorerkrankungen,
           vorerkrankungenKategorien: state.vorerkrankungenKategorien,
           raucher: state.raucher,
-          geplantBehandlungen: state.geplantBehandlungen,
           breErwartung: state.breErwartung,
           chefarzt: state.chefarzt,
           einzelzimmer: state.einzelzimmer,
@@ -77,7 +74,6 @@ export const useInsuranceStore = create<AppStore>()(
           // Step 6 - PKV-Tarifwahl
           tariffLevel: state.tariffLevel,
           beOption: state.beOption,
-          selbstbeteiligung: state.selbstbeteiligung,
           individuellGrundbetrag: state.individuellGrundbetrag,
           individuellPflegepflichtversicherung: state.individuellPflegepflichtversicherung,
           individuellKrankenTagegeld: state.individuellKrankenTagegeld,
@@ -85,16 +81,9 @@ export const useInsuranceStore = create<AppStore>()(
           individuellGesetzlicherZuschlag: state.individuellGesetzlicherZuschlag,
           individuellBeitragsentlastungstarif: state.individuellBeitragsentlastungstarif,
           individuellBeitragsrueckerstattung: state.individuellBeitragsrueckerstattung,
-          bezSparbeitragMonatlich: state.bezSparbeitragMonatlich,
-          erwarteterBeitragsreduktionAlter: state.erwarteterBeitragsreduktionAlter,
 
           // Step 7 (Szenarien)
-          gehaltsstagnation: state.gehaltsstagnation,
           arbeitslosigkeit: state.arbeitslosigkeit,
-          arbeitslosigkeitJahr: state.arbeitslosigkeitJahr,
-          arbeitslosigkeitDauerMonate: state.arbeitslosigkeitDauerMonate,
-          scheidung: state.scheidung,
-          schwereKrankheit: state.schwereKrankheit,
 
           // Partner-Daten
           partnerAlter: state.partnerAlter,
@@ -112,7 +101,6 @@ export const useInsuranceStore = create<AppStore>()(
           partnerBreErwartung: state.partnerBreErwartung,
           partnerTariffLevel: state.partnerTariffLevel,
           partnerBeOption: state.partnerBeOption,
-          partnerSelbstbeteiligung: state.partnerSelbstbeteiligung,
           partnerErwarteteRente: state.partnerErwarteteRente,
           partnerGeplanteTeilzeiten: state.partnerGeplanteTeilzeiten,
           partnerSabbaticalGeplant: state.partnerSabbaticalGeplant,
@@ -136,8 +124,6 @@ export const useInsuranceStore = create<AppStore>()(
           partnerIndividuellGesetzlicherZuschlag: state.partnerIndividuellGesetzlicherZuschlag,
           partnerIndividuellBeitragsentlastungstarif: state.partnerIndividuellBeitragsentlastungstarif,
           partnerIndividuellBeitragsrueckerstattung: state.partnerIndividuellBeitragsrueckerstattung,
-          partnerBezSparbeitragMonatlich: state.partnerBezSparbeitragMonatlich,
-          partnerErwarteterBeitragsreduktionAlter: state.partnerErwarteterBeitragsreduktionAlter,
         }),
       },
     ),

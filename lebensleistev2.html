@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lebensleiste V2 – PKV/GKV Wizard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ─── RESET & BASE ─── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --c-bg: #0c0f1a;
+            --c-surface: #141825;
+            --c-surface-2: #1c2035;
+            --c-surface-3: #252a40;
+            --c-border: rgba(255,255,255,0.06);
+            --c-border-hover: rgba(255,255,255,0.12);
+            --c-text: #e2e8f0;
+            --c-text-dim: #94a3b8;
+            --c-text-muted: #64748b;
+            --c-accent: #22d3ee;
+            --c-accent-2: #818cf8;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --shadow-glow: 0 0 40px rgba(34,211,238,0.08);
+        }
+        html { font-size: 15px; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ─── LAYOUT ─── */
+        .app-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        .section-header .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--c-text-dim);
+            margin-bottom: 20px;
+        }
+        .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); animation: pulse-dot 2s infinite; }
+        @keyframes pulse-dot { 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
+        .section-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #22d3ee, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+        .section-header p { color: var(--c-text-dim); max-width: 600px; margin: 0 auto; font-size: 1.05rem; }
+
+        /* ─── EVENT PALETTE ─── */
+        .palette-section { margin-bottom: 52px; }
+        .palette-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-text-muted); margin-bottom: 16px; text-align: center; }
+        .palette-grid {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .palette-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            width: 110px;
+            padding: 18px 10px 14px;
+            background: var(--c-surface);
+            border: 1.5px solid var(--c-border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .palette-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: inherit;
+        }
+        .palette-item:hover { border-color: var(--c-border-hover); transform: translateY(-3px); }
+        .palette-item:hover::before { opacity: 0.06; }
+        .palette-item.selected {
+            border-color: var(--c-accent);
+            box-shadow: 0 0 0 1px var(--c-accent), 0 4px 20px rgba(34,211,238,0.15);
+            transform: translateY(-4px);
+        }
+        .palette-item .emoji { font-size: 2rem; transition: transform 0.3s; }
+        .palette-item:hover .emoji, .palette-item.selected .emoji { transform: scale(1.15); }
+        .palette-item .label { font-size: 0.78rem; font-weight: 600; color: var(--c-text-dim); transition: color 0.2s; }
+        .palette-item.selected .label { color: var(--c-accent); }
+        .hint-bar {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: var(--c-text-muted);
+            min-height: 24px;
+            transition: color 0.3s;
+        }
+        .hint-bar.active { color: var(--c-accent); }
+
+        /* Color definitions per event */
+        .ev-sabbatical::before { background: linear-gradient(135deg, #10b981, #059669); }
+        .ev-heirat::before { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .ev-kind::before { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        .ev-gruendung::before { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+        .ev-teilzeit::before { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .ev-immobilie::before { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        /* ─── TIMELINE ─── */
+        .timeline-section {
+            position: relative;
+            padding: 0 12px;
+            margin-bottom: 40px;
+        }
+        .timeline-frame {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius-lg);
+            padding: 60px 32px 44px;
+            position: relative;
+            box-shadow: var(--shadow-glow);
+            overflow: visible;
+        }
+        .timeline-ages-row {
+            display: flex;
+            position: relative;
+            height: 8px;
+        }
+        .timeline-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, #22d3ee 0%, #818cf8 50%, #f472b6 100%);
+            border-radius: 100px;
+            opacity: 0.35;
+        }
+        .timeline-track-fill {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 4px;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, #22d3ee 0%, #818cf8 50%, #f472b6 100%);
+            border-radius: 100px;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .timeline-markers {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: space-between;
+        }
+        .timeline-marker {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            z-index: 2;
+            width: 28px;
+            flex-shrink: 0;
+        }
+        .marker-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--c-surface-3);
+            border: 2px solid #475569;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+        .marker-dot.milestone {
+            width: 14px;
+            height: 14px;
+            border-color: #94a3b8;
+        }
+        .timeline-marker:hover .marker-dot {
+            border-color: var(--c-accent);
+            box-shadow: 0 0 12px rgba(34,211,238,0.5);
+            transform: scale(1.3);
+        }
+        .marker-label {
+            position: absolute;
+            top: 18px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--c-text-muted);
+            opacity: 0;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .marker-label.visible { opacity: 1; color: var(--c-text-dim); }
+        .timeline-marker:hover .marker-label { opacity: 1; color: var(--c-accent); }
+
+        /* Placed event tokens above timeline */
+        .event-stack {
+            position: absolute;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 6px;
+            align-items: center;
+            transform: translateX(-50%);
+            left: 50%;
+        }
+        .event-token {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            border: 2px solid rgba(0,0,0,0.3);
+            cursor: pointer;
+            animation: token-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .event-token:hover { transform: scale(1.2); z-index: 10; }
+        @keyframes token-pop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .event-token.removing {
+            animation: token-remove 0.25s forwards;
+        }
+        @keyframes token-remove {
+            to { transform: scale(0); opacity: 0; }
+        }
+        .event-token-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            background: var(--c-surface-3);
+            border: 1px solid var(--c-border-hover);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--c-text);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 20;
+        }
+        .event-token:hover .event-token-tooltip { opacity: 1; }
+
+        /* Token colors */
+        .token-sabbatical { background: linear-gradient(135deg, #10b981, #059669); }
+        .token-heirat    { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .token-kind      { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        .token-gruendung { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+        .token-teilzeit  { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .token-immobilie { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        /* ─── SUMMARY SIDEBAR ─── */
+        .bottom-row {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .bottom-row { grid-template-columns: 1fr; }
+        }
+        .summary-panel {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-glow);
+        }
+        .summary-panel h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .summary-panel h3 .icon-bg {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .summary-empty {
+            text-align: center;
+            color: var(--c-text-muted);
+            font-size: 0.85rem;
+            padding: 30px 16px;
+        }
+        .summary-empty .big-icon { font-size: 2.4rem; margin-bottom: 12px; display: block; opacity: 0.5; }
+        .summary-list { list-style: none; }
+        .summary-list li {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            animation: slide-in 0.3s ease forwards;
+        }
+        @keyframes slide-in { 0% { opacity: 0; transform: translateX(-10px); } 100% { opacity: 1; transform: translateX(0); } }
+        .summary-list li:hover { border-color: var(--c-border-hover); }
+        .summary-list .ev-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .summary-list .ev-info { flex: 1; }
+        .summary-list .ev-name { font-size: 0.82rem; font-weight: 600; }
+        .summary-list .ev-age { font-size: 0.72rem; color: var(--c-text-muted); }
+        .summary-list .ev-remove {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--c-border);
+            background: transparent;
+            color: var(--c-text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .summary-list .ev-remove:hover { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.08); }
+
+        /* ─── INFO PANEL ─── */
+        .info-panel {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-glow);
+        }
+        .info-panel h3 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .info-panel p { font-size: 0.85rem; color: var(--c-text-dim); margin-bottom: 14px; }
+        .info-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .info-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 100px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border);
+            color: var(--c-text-dim);
+        }
+        .info-detail { background: var(--c-surface-2); border-radius: var(--radius-sm); padding: 16px; border: 1px solid var(--c-border); }
+        .info-detail .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.82rem;
+            border-bottom: 1px solid var(--c-border);
+        }
+        .info-detail .detail-row:last-child { border-bottom: none; }
+        .info-detail .detail-label { color: var(--c-text-muted); }
+        .info-detail .detail-value { color: var(--c-text); font-weight: 600; }
+
+        /* ─── CTA ─── */
+        .cta-row { text-align: center; margin-top: 36px; }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            border: none;
+            border-radius: 100px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--c-bg);
+            background: linear-gradient(135deg, #22d3ee, #818cf8);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 24px rgba(34,211,238,0.25);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(34,211,238,0.35); }
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: 1px solid var(--c-border);
+            border-radius: 100px;
+            background: transparent;
+            color: var(--c-text-dim);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: 14px;
+        }
+        .btn-secondary:hover { border-color: var(--c-border-hover); color: var(--c-text); background: var(--c-surface-2); }
+
+        /* ─── TOAST ─── */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+        }
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--c-surface-2);
+            border: 1px solid var(--c-border-hover);
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: toast-in 0.3s ease forwards;
+            font-size: 0.85rem;
+        }
+        .toast.out { animation: toast-out 0.3s ease forwards; }
+        @keyframes toast-in { 0% { transform: translateY(20px); opacity:0; } 100% { transform: translateY(0); opacity:1; } }
+        @keyframes toast-out { 0% { transform: translateY(0); opacity:1; } 100% { transform: translateY(20px); opacity:0; } }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 700px) {
+            .section-header h1 { font-size: 1.8rem; }
+            .palette-item { width: 80px; padding: 12px 6px 10px; }
+            .palette-item .emoji { font-size: 1.5rem; }
+            .palette-item .label { font-size: 0.68rem; }
+            .timeline-frame { padding: 50px 16px 36px; }
+            .timeline-marker { width: 18px; }
+            .event-token { width: 30px; height: 30px; font-size: 0.9rem; }
+        }
+
+        /* ─── COUNTERS ─── */
+        .counter-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--c-accent);
+            color: var(--c-bg);
+            font-size: 0.65rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .counter-badge.show { opacity: 1; transform: scale(1); }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- HEADER -->
+        <header class="section-header">
+            <div class="badge"><span class="dot"></span> PKV / GKV Wizard · Lebenslinie</div>
+            <h1>Plane dein Leben</h1>
+            <p>Zeichne deinen Lebensweg ein – wir berechnen den Rest. Wähle ein Ereignis und tippe auf den Zeitstrahl, um es zu platzieren.</p>
+        </header>
+
+        <!-- EVENT PALETTE -->
+        <section class="palette-section">
+            <div class="palette-label">Ereignisse</div>
+            <div class="palette-grid" id="palette"></div>
+            <div class="hint-bar" id="hint">Wähle ein Ereignis, um zu beginnen</div>
+        </section>
+
+        <!-- TIMELINE -->
+        <section class="timeline-section">
+            <div class="timeline-frame">
+                <div class="timeline-ages-row" id="timeline">
+                    <div class="timeline-track"></div>
+                    <div class="timeline-track-fill" id="track-fill"></div>
+                    <div class="timeline-markers" id="markers"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOTTOM: INFO + SUMMARY -->
+        <section class="bottom-row">
+            <!-- Info Panel -->
+            <div class="info-panel" id="info-panel">
+                <h3>
+                    <span class="icon-bg" style="background:var(--c-surface-2);">💡</span>
+                    Tipp: So funktioniert's
+                </h3>
+                <p>
+                    Wähle oben ein Lebensereignis aus und klicke dann auf ein Alter im Zeitstrahl. Jedes Ereignis erzeugt im Hintergrund präzise Berechnungsvariablen für die PKV/GKV-Engine &mdash; du musst keine Formulare ausfüllen.
+                </p>
+                <div class="info-tags">
+                    <span class="info-tag">🎯 Maus / Touch</span>
+                    <span class="info-tag">🗑️ Klick zum Löschen</span>
+                    <span class="info-tag">📊 Echtzeit-Aktualisierung</span>
+                </div>
+                <div class="info-detail" id="engine-output" style="display:none;">
+                    <div class="detail-row">
+                        <span class="detail-label">Sabbatical</span>
+                        <span class="detail-value" id="val-sabbatical">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Heirat</span>
+                        <span class="detail-value" id="val-heirat">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Kinder</span>
+                        <span class="detail-value" id="val-kind">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Gründung</span>
+                        <span class="detail-value" id="val-gruendung">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Teilzeit</span>
+                        <span class="detail-value" id="val-teilzeit">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Immobilie</span>
+                        <span class="detail-value" id="val-immobilie">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Panel -->
+            <div class="summary-panel">
+                <h3>
+                    <span class="icon-bg" style="background: linear-gradient(135deg,#22d3ee,#818cf8); border-radius:10px;">📋</span>
+                    Deine Planung
+                </h3>
+                <div id="summary-content">
+                    <div class="summary-empty">
+                        <span class="big-icon">🗺️</span>
+                        Noch keine Ereignisse geplant.<br>Beginne, indem du oben ein Icon auswählst.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <div class="cta-row">
+            <button class="btn-primary" id="btn-calculate" disabled>
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                Planung übernehmen &amp; berechnen
+            </button>
+            <button class="btn-secondary" id="btn-reset">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                Zurücksetzen
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+    (() => {
+        // ─── CONFIG ───
+        const USER_AGE = 30;
+        const START_AGE = USER_AGE;
+        const END_AGE = 67;
+        const CURRENT_YEAR = 2026;
+
+        const EVENT_DEFS = [
+            { id: 'sabbatical', icon: '🌴', label: 'Sabbatical',       gradient: 'linear-gradient(135deg,#10b981,#059669)', desc: '6-12 Monate Auszeit – kein Einkommen, kein AG-Zuschuss.' },
+            { id: 'heirat',     icon: '💍', label: 'Heirat',           gradient: 'linear-gradient(135deg,#f472b6,#ec4899)', desc: 'Partnerversicherung relevant: Familienversicherung in GKV möglich.' },
+            { id: 'kind',       icon: '👶', label: 'Kind',             gradient: 'linear-gradient(135deg,#60a5fa,#3b82f6)', desc: 'Elternzeit, beitragsfreie Mitversicherung in GKV vs. eigener PKV-Tarif.' },
+            { id: 'gruendung',  icon: '🚀', label: 'Gründung',        gradient: 'linear-gradient(135deg,#a78bfa,#7c3aed)', desc: 'Wechsel in die Selbstständigkeit – volle Beitragslast selbst tragen.' },
+            { id: 'teilzeit',   icon: '⏱️', label: 'Teilzeit',         gradient: 'linear-gradient(135deg,#fbbf24,#f59e0b)', desc: 'Reduzierte Arbeitszeit = reduziertes Einkommen. Unter der JAEG → Rückkehr in GKV?' },
+            { id: 'immobilie',  icon: '🏠', label: 'Immobilie',        gradient: 'linear-gradient(135deg,#f97316,#ea580c)', desc: 'Kapitaleinkünfte aus Vermietung beeinflussen KVdR-Beiträge im Alter.' },
+        ];
+
+        // ─── STATE ───
+        let selectedEventId = null;
+        let placedEvents = []; // { id, eventId, age }
+
+        // ─── DOM REFS ───
+        const $palette = document.getElementById('palette');
+        const $hint = document.getElementById('hint');
+        const $markers = document.getElementById('markers');
+        const $trackFill = document.getElementById('track-fill');
+        const $summary = document.getElementById('summary-content');
+        const $infoPanel = document.getElementById('info-panel');
+        const $engineOutput = document.getElementById('engine-output');
+        const $btnCalc = document.getElementById('btn-calculate');
+        const $btnReset = document.getElementById('btn-reset');
+        const $toasts = document.getElementById('toasts');
+
+        // ─── TOAST ───
+        function toast(icon, msg) {
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.innerHTML = `<span style="font-size:1.2rem">${icon}</span><span>${msg}</span>`;
+            $toasts.appendChild(el);
+            setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 2800);
+        }
+
+        // ─── RENDER PALETTE ───
+        EVENT_DEFS.forEach(ev => {
+            const btn = document.createElement('button');
+            btn.className = `palette-item ev-${ev.id}`;
+            btn.dataset.id = ev.id;
+            btn.innerHTML = `
+                <span class="emoji">${ev.icon}</span>
+                <span class="label">${ev.label}</span>
+                <span class="counter-badge" id="count-${ev.id}">0</span>
+            `;
+            btn.addEventListener('click', () => selectEvent(ev.id));
+            $palette.appendChild(btn);
+        });
+
+        function selectEvent(id) {
+            if (selectedEventId === id) {
+                selectedEventId = null;
+                document.querySelectorAll('.palette-item').forEach(el => el.classList.remove('selected'));
+                $hint.textContent = 'Wähle ein Ereignis, um zu beginnen';
+                $hint.classList.remove('active');
+            } else {
+                selectedEventId = id;
+                const def = EVENT_DEFS.find(e => e.id === id);
+                document.querySelectorAll('.palette-item').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+                $hint.innerHTML = `<strong>${def.icon} ${def.label}</strong> ausgewählt — klicke jetzt auf ein Alter im Zeitstrahl`;
+                $hint.classList.add('active');
+            }
+        }
+
+        // ─── RENDER TIMELINE ───
+        const totalYears = END_AGE - START_AGE;
+        for (let age = START_AGE; age <= END_AGE; age++) {
+            const pct = ((age - START_AGE) / totalYears) * 100;
+            const isMilestone = age % 5 === 0 || age === START_AGE || age === END_AGE;
+
+            const marker = document.createElement('div');
+            marker.className = 'timeline-marker';
+            marker.style.position = 'absolute';
+            marker.style.left = `${pct}%`;
+            marker.style.transform = 'translateX(-50%)';
+            marker.style.top = '0';
+            marker.style.bottom = '0';
+            marker.style.display = 'flex';
+            marker.style.flexDirection = 'column';
+            marker.style.alignItems = 'center';
+            marker.style.justifyContent = 'center';
+
+            const dot = document.createElement('div');
+            dot.className = `marker-dot${isMilestone ? ' milestone' : ''}`;
+
+            const label = document.createElement('span');
+            label.className = `marker-label${isMilestone ? ' visible' : ''}`;
+            label.textContent = age;
+
+            const stack = document.createElement('div');
+            stack.className = 'event-stack';
+            stack.dataset.age = age;
+
+            marker.appendChild(stack);
+            marker.appendChild(dot);
+            marker.appendChild(label);
+
+            marker.addEventListener('click', () => placeEvent(age));
+            $markers.appendChild(marker);
+        }
+
+        // ─── PLACE EVENT ───
+        function placeEvent(age) {
+            if (!selectedEventId) {
+                toast('⚠️', 'Bitte wähle zuerst ein Ereignis oben aus.');
+                return;
+            }
+
+            const def = EVENT_DEFS.find(e => e.id === selectedEventId);
+            const uid = Date.now() + Math.random();
+            placedEvents.push({ uid, eventId: selectedEventId, age });
+
+            // Render token on timeline
+            const stack = document.querySelector(`.event-stack[data-age="${age}"]`);
+            const token = document.createElement('div');
+            token.className = `event-token token-${selectedEventId}`;
+            token.dataset.uid = uid;
+            token.innerHTML = `
+                <span>${def.icon}</span>
+                <div class="event-token-tooltip">${def.label} · Alter ${age} · Klick = löschen</div>
+            `;
+            token.addEventListener('click', (e) => {
+                e.stopPropagation();
+                removeEvent(uid, token);
+            });
+            stack.appendChild(token);
+
+            toast('✨', `${def.icon} <strong>${def.label}</strong> für Alter <strong>${age}</strong> geplant`);
+            updateUI();
+        }
+
+        function removeEvent(uid, tokenEl) {
+            placedEvents = placedEvents.filter(e => e.uid !== uid);
+            tokenEl.classList.add('removing');
+            const ev = EVENT_DEFS.find(e => e.id === (placedEvents.find(p => p.uid === uid) || {}).eventId);
+            setTimeout(() => tokenEl.remove(), 250);
+            toast('🗑️', 'Ereignis entfernt');
+            setTimeout(updateUI, 260);
+        }
+
+        // ─── UPDATE UI ───
+        function updateUI() {
+            // Counter badges
+            EVENT_DEFS.forEach(ev => {
+                const count = placedEvents.filter(p => p.eventId === ev.id).length;
+                const badge = document.getElementById(`count-${ev.id}`);
+                badge.textContent = count;
+                badge.classList.toggle('show', count > 0);
+            });
+
+            // Track fill to last placed event
+            if (placedEvents.length > 0) {
+                const maxAge = Math.max(...placedEvents.map(e => e.age));
+                const fillPct = ((maxAge - START_AGE) / totalYears) * 100;
+                $trackFill.style.width = fillPct + '%';
+            } else {
+                $trackFill.style.width = '0%';
+            }
+
+            // CTA button
+            $btnCalc.disabled = placedEvents.length === 0;
+
+            // Engine output
+            if (placedEvents.length > 0) {
+                $engineOutput.style.display = 'block';
+                EVENT_DEFS.forEach(ev => {
+                    const ages = placedEvents.filter(p => p.eventId === ev.id).map(p => p.age).sort((a, b) => a - b);
+                    const valEl = document.getElementById(`val-${ev.id}`);
+                    if (ages.length === 0) {
+                        valEl.textContent = '—';
+                        valEl.style.color = 'var(--c-text-muted)';
+                    } else {
+                        const yearStrings = ages.map(a => `${a} (${CURRENT_YEAR + (a - USER_AGE)})`);
+                        valEl.textContent = yearStrings.join(', ');
+                        valEl.style.color = 'var(--c-accent)';
+                    }
+                });
+            } else {
+                $engineOutput.style.display = 'none';
+            }
+
+            // Summary panel
+            renderSummary();
+        }
+
+        function renderSummary() {
+            if (placedEvents.length === 0) {
+                $summary.innerHTML = `
+                    <div class="summary-empty">
+                        <span class="big-icon">🗺️</span>
+                        Noch keine Ereignisse geplant.<br>Beginne, indem du oben ein Icon auswählst.
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...placedEvents].sort((a, b) => a.age - b.age);
+            let html = '<ul class="summary-list">';
+            sorted.forEach(pe => {
+                const def = EVENT_DEFS.find(e => e.id === pe.eventId);
+                const year = CURRENT_YEAR + (pe.age - USER_AGE);
+                html += `
+                    <li>
+                        <span class="ev-icon" style="background:${def.gradient}">${def.icon}</span>
+                        <div class="ev-info">
+                            <div class="ev-name">${def.label}</div>
+                            <div class="ev-age">Alter ${pe.age} · Jahr ${year}</div>
+                        </div>
+                        <button class="ev-remove" data-uid="${pe.uid}" title="Entfernen">✕</button>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+            $summary.innerHTML = html;
+
+            // Bind remove buttons
+            $summary.querySelectorAll('.ev-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const uid = parseFloat(btn.dataset.uid);
+                    placedEvents = placedEvents.filter(e => e.uid !== uid);
+                    // Also remove token from timeline
+                    const token = document.querySelector(`.event-token[data-uid="${uid}"]`);
+                    if (token) { token.classList.add('removing'); setTimeout(() => token.remove(), 250); }
+                    toast('🗑️', 'Ereignis entfernt');
+                    setTimeout(updateUI, 260);
+                });
+            });
+        }
+
+        // ─── RESET ───
+        $btnReset.addEventListener('click', () => {
+            placedEvents = [];
+            document.querySelectorAll('.event-token').forEach(el => el.remove());
+            selectedEventId = null;
+            document.querySelectorAll('.palette-item').forEach(el => el.classList.remove('selected'));
+            $hint.textContent = 'Wähle ein Ereignis, um zu beginnen';
+            $hint.classList.remove('active');
+            updateUI();
+            toast('🔄', 'Alle Ereignisse zurückgesetzt');
+        });
+
+        // ─── CALCULATE (demo) ───
+        $btnCalc.addEventListener('click', () => {
+            const json = {};
+            EVENT_DEFS.forEach(ev => {
+                const ages = placedEvents.filter(p => p.eventId === ev.id).map(p => ({
+                    alter: p.age,
+                    jahr: CURRENT_YEAR + (p.age - USER_AGE)
+                }));
+                if (ages.length) json[ev.id] = ages;
+            });
+            toast('🚀', 'Engine erhält: <code style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:4px;font-size:0.75rem;">' + JSON.stringify(json).substring(0, 80) + '…</code>');
+            console.log('Engine Payload:', JSON.stringify(json, null, 2));
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -3,26 +3,19 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInsuranceStore } from '../../../store';
 import { step2Schema, type Step2Data } from '../../../schemas';
-import { Input, Checkbox, StepIntro, EduCard, GlossaryTerm, ContextualAlert } from '../../ui';
-import { PercentageInput, CurrencyInput, YearPicker } from '../fields';
+import { Input, Checkbox, StepIntro, EduCard, EduHint, GlossaryTerm, ContextualAlert } from '../../ui';
+import { PercentageInput, CurrencyInput } from '../fields';
 import { de } from '../../../i18n/de';
-import { CURRENT_YEAR } from '../../../config/constants';
-import type { GeplanteTeilzeit } from '../../../types/personal';
 import { getCareerTriggers, hasPkvTendenz } from '../../../engine/eduTriggers';
 
 export const Step2CareerPlanning: React.FC = () => {
   const {
     gehaltsentwicklung,
     renteneintrittsalter,
-    selbststaendigkeitGeplant,
-    selbststaendigkeitJahr,
-    sabbaticalGeplant,
-    sabbaticalJahr,
-    sabbaticalDauerMonate,
-    geplanteTeilzeiten,
     erwarteteRente,
+    erfuelltKVdR,
+    sonstigeEinkuenfteRente,
     updateFormData,
-    alter,
     aktuelleVersicherung,
     berufsstatus,
     bruttoJahreseinkommen,
@@ -38,13 +31,9 @@ export const Step2CareerPlanning: React.FC = () => {
     defaultValues: {
       gehaltsentwicklung,
       renteneintrittsalter,
-      selbststaendigkeitGeplant,
-      selbststaendigkeitJahr,
-      sabbaticalGeplant,
-      sabbaticalJahr,
-      sabbaticalDauerMonate,
-      geplanteTeilzeiten,
       erwarteteRente,
+      erfuelltKVdR,
+      sonstigeEinkuenfteRente,
     },
     mode: 'onChange',
   });
@@ -57,12 +46,9 @@ export const Step2CareerPlanning: React.FC = () => {
   }, [watch, updateFormData]);
 
   const watchedGehaltsentwicklung = watch('gehaltsentwicklung');
-  const watchedSelbststaendigkeitGeplant = watch('selbststaendigkeitGeplant');
-  const watchedSelbststaendigkeitJahr = watch('selbststaendigkeitJahr');
-  const watchedSabbaticalGeplant = watch('sabbaticalGeplant');
-  const watchedSabbaticalJahr = watch('sabbaticalJahr');
-  const watchedTeilzeiten = watch('geplanteTeilzeiten');
   const watchedRente = watch('erwarteteRente');
+  const watchedErfuelltKVdR = watch('erfuelltKVdR');
+  const watchedSonstigeEinkuenfte = watch('sonstigeEinkuenfteRente');
 
   // Trigger-Logik
   const pkvTendenz = hasPkvTendenz({
@@ -71,37 +57,13 @@ export const Step2CareerPlanning: React.FC = () => {
     bruttoJahreseinkommen,
   });
   const triggers = getCareerTriggers({
-    sabbaticalGeplant: watchedSabbaticalGeplant ?? sabbaticalGeplant,
-    selbststaendigkeitGeplant: watchedSelbststaendigkeitGeplant ?? selbststaendigkeitGeplant,
+    sabbaticalGeplant: false,
+    selbststaendigkeitGeplant: false,
     erwarteteRente: watchedRente ?? erwarteteRente,
     hasPkvTendenz: pkvTendenz,
+    erfuelltKVdR: watchedErfuelltKVdR ?? erfuelltKVdR,
+    sonstigeEinkuenfteRente: watchedSonstigeEinkuenfte ?? sonstigeEinkuenfteRente,
   });
-
-  const minCareerYear = CURRENT_YEAR;
-  const maxCareerYear = CURRENT_YEAR + (67 - alter);
-
-  const addTeilzeit = () => {
-    const newTeilzeit: GeplanteTeilzeit = {
-      vonJahr: CURRENT_YEAR + 1,
-      bisJahr: CURRENT_YEAR + 2,
-      bruttoJahresgehalt: 30000,
-    };
-    setValue('geplanteTeilzeiten', [...watchedTeilzeiten, newTeilzeit]);
-  };
-
-  const removeTeilzeit = (index: number) => {
-    setValue(
-      'geplanteTeilzeiten',
-      watchedTeilzeiten.filter((_, i) => i !== index),
-    );
-  };
-
-  const updateTeilzeit = (index: number, field: keyof GeplanteTeilzeit, value: number) => {
-    const updated = watchedTeilzeiten.map((t, i) =>
-      i === index ? { ...t, [field]: value } : t,
-    );
-    setValue('geplanteTeilzeiten', updated);
-  };
 
   return (
     <div className="space-y-6">
@@ -154,154 +116,54 @@ export const Step2CareerPlanning: React.FC = () => {
           min={0}
           max={10000}
         />
+        <EduHint
+          show={(watchedRente ?? erwarteteRente) < 1800}
+          text="Niedrige Rente: Im Rentenalter könnte die PKV günstiger sein als die GKV."
+          detail="GKV-Rentner in der KVdR zahlen ~18,3 % auf ihre gesetzliche Rente. Bei niedriger Rente ist der absolute GKV-Beitrag zwar gering — aber Kapital- und Mieteinnahmen erhöhen die Basis. Die PKV-Prämie bleibt davon unberührt."
+        />
 
-        {/* Selbstständigkeit geplant */}
+        {/* KVdR-Voraussetzung */}
         <div className="space-y-4">
           <Checkbox
-            label="Selbstständigkeit geplant"
-            description="Planen Sie, sich in Zukunft selbstständig zu machen?"
-            {...register('selbststaendigkeitGeplant')}
+            label="KVdR-Voraussetzung erfüllt (9/10-Regel)"
+            description="In den letzten 10 Jahren der zweiten Berufshälfte mindestens 9 Jahre gesetzlich krankenversichert — typisch für Angestellte ohne längere PKV-Zeiten."
+            {...register('erfuelltKVdR')}
+          />
+          <EduHint
+            show={!(watchedErfuelltKVdR ?? erfuelltKVdR)}
+            text="Ohne KVdR zählen alle Einkünfte zur Beitragsbemessung — nicht nur die Rente."
+            detail="Freiwillig versicherte Rentner zahlen GKV-Beiträge auf Rente + Mieteinnahmen + Kapitalerträge bis zur BBG (5.812,50 €/Monat). Das Modell berücksichtigt das in der Projektion."
           />
 
-          {watchedSelbststaendigkeitGeplant && (
+          {!watchedErfuelltKVdR && (
             <div className="pl-8">
-              <YearPicker
-                label="Geplantes Jahr der Selbstständigkeit"
-                value={watchedSelbststaendigkeitJahr}
-                onChange={(value) => setValue('selbststaendigkeitJahr', value)}
-                error={errors.selbststaendigkeitJahr?.message}
-                minYear={minCareerYear}
-                maxYear={maxCareerYear}
+              <CurrencyInput
+                label="Sonstige monatliche Einkünfte im Rentenalter (Miete, Kapital)"
+                value={watchedSonstigeEinkuenfte ?? 0}
+                onChange={(value) => setValue('sonstigeEinkuenfteRente', value)}
+                error={errors.sonstigeEinkuenfteRente?.message}
+                tooltip="Mieteinnahmen, Kapitalerträge o. ä. im Rentenalter — fließen als freiwillig Versicherter in die GKV-Beitragsbemessung ein"
+                min={0}
+                max={10000}
               />
             </div>
           )}
-        </div>
-
-        {/* Sabbatical geplant */}
-        <div className="space-y-4">
-          <Checkbox
-            label="Sabbatical geplant"
-            description="Planen Sie eine längere berufliche Auszeit?"
-            {...register('sabbaticalGeplant')}
-          />
-
-          {watchedSabbaticalGeplant && (
-            <div className="pl-8 space-y-4">
-              <YearPicker
-                label="Geplantes Jahr des Sabbaticals"
-                value={watchedSabbaticalJahr}
-                onChange={(value) => setValue('sabbaticalJahr', value)}
-                error={errors.sabbaticalJahr?.message}
-                minYear={minCareerYear}
-                maxYear={maxCareerYear}
-              />
-
-              <Input
-                label="Dauer in Monaten"
-                type="number"
-                error={errors.sabbaticalDauerMonate?.message}
-                {...register('sabbaticalDauerMonate', { valueAsNumber: true })}
-                min={1}
-                max={24}
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Teilzeiten */}
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">Geplante Teilzeitphasen</h3>
-            <p className="text-sm text-gray-600">
-              Fügen Sie Zeiträume hinzu, in denen Sie mit reduziertem Gehalt arbeiten möchten.
-            </p>
-          </div>
-
-          {watchedTeilzeiten.map((teilzeit, index) => (
-            <div
-              key={index}
-              className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-medium text-gray-700">Teilzeit #{index + 1}</span>
-                <button
-                  type="button"
-                  onClick={() => removeTeilzeit(index)}
-                  className="text-sm text-red-600 hover:text-red-800"
-                >
-                  Entfernen
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <YearPicker
-                  label="Von Jahr"
-                  value={teilzeit.vonJahr}
-                  onChange={(value) => updateTeilzeit(index, 'vonJahr', value)}
-                  minYear={minCareerYear}
-                  maxYear={maxCareerYear}
-                />
-
-                <YearPicker
-                  label="Bis Jahr"
-                  value={teilzeit.bisJahr}
-                  onChange={(value) => updateTeilzeit(index, 'bisJahr', value)}
-                  minYear={minCareerYear}
-                  maxYear={maxCareerYear}
-                />
-
-                <CurrencyInput
-                  label="Jahresgehalt (brutto)"
-                  value={teilzeit.bruttoJahresgehalt}
-                  onChange={(value) => updateTeilzeit(index, 'bruttoJahresgehalt', value)}
-                  min={0}
-                  max={500000}
-                />
-              </div>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            onClick={addTeilzeit}
-            className="inline-flex items-center px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100"
-          >
-            + Teilzeit hinzufügen
-          </button>
         </div>
 
         <div className="mt-6 space-y-0">
-          <EduCard
-            title="Sabbatical & Teilzeit — Beitragsstabilität und Einkommensflexibilität"
-            shortInfo={
-              <span>
-                In der GKV sinkt dein Beitrag mit deinem Gehalt. Die PKV-Prämie ist einkommensunabhängig —
-                dafür entfällt bei Nicht-Beschäftigung der <GlossaryTerm termKey="Arbeitgeberzuschuss">Arbeitgeberzuschuss</GlossaryTerm>.
-              </span>
-            }
-            deepDive="Bei einem unbezahlten Sabbatical entfällt der Arbeitgeberzuschuss (2026: max. 421,76 €/Monat) — du trägst den vollen PKV-Beitrag selbst. Bei 700 €/Monat Beitrag bedeutet das 700 € statt 350 €. In der GKV greift bei Sabbatical ggf. die kostenlose Familienversicherung (sofern Partner GKV hat) oder ein einkommensabhängiger Mindestbeitrag. Vorteil der PKV: Der Versicherungsschutz bleibt unverändert hoch."
-          />
-          <EduCard
-            title="Selbstständigkeit — Vollbeitrag und individuelle Tariffreiheit"
-            shortInfo={
-              <span>
-                Selbstständige in der PKV tragen den vollen Beitrag selbst — und genießen dafür volle
-                Tariffreiheit. Das <GlossaryTerm termKey="Krankentagegeld">Krankentagegeld</GlossaryTerm> ist dabei besonders wichtig.
-              </span>
-            }
-            deepDive="Als Selbstständiger gibt es keinen Arbeitgeberzuschuss. Du zahlst den vollen Beitrag — bei einem Komfort-Tarif mit Krankentagegeld oft 800–1.000 €/Monat. Dafür hast du freie Tarifwahl, individuelle Leistungsgestaltung und keine einkommensabhängigen Beiträge. Ein Rückwechsel in die GKV ist möglich, aber an Voraussetzungen geknüpft (z. B. Anstellung unter der JAEG oder Überschreiten des 55. Lebensjahres)."
-          />
-          <EduCard
-            title="PKV und GKV im Rentenalter — was du wissen solltest"
-            shortInfo={
-              <span>
-                PKV-Versicherte zahlen im Rentenalter einkommensunabhängige Prämien.
-                GKV-Rentner in der <GlossaryTerm termKey="KVdR">KVdR</GlossaryTerm> zahlen einkommensabhängige Beiträge —
-                wer die <GlossaryTerm termKey="NeunZehntelRegelung">9/10-Regelung</GlossaryTerm> nicht erfüllt, auf alle Einkünfte.
-              </span>
-            }
-            deepDive="PKV im Rentenalter: Beitrag bleibt stabil und durch Altersrückstellungen sowie den Beitragsentlastungstarif planbar. GKV-Rentner in der KVdR zahlen nur auf die gesetzliche Rente Beiträge (~ca. 18,3 %). Wer die KVdR-Voraussetzung (9/10 der zweiten Berufshälfte in der GKV) nicht erfüllt, ist freiwillig versichert — dann werden alle Einkünfte herangezogen: Rente + Mieteinnahmen + Kapitalerträge. Beispiel: 2.000 € Rente + 1.000 € Mieteinnahmen = ~525 €/Monat statt ~350 € in der KVdR."
-          />
+          {((watchedRente ?? erwarteteRente) < 2000 || !(watchedErfuelltKVdR ?? erfuelltKVdR) || pkvTendenz) && (
+            <EduCard
+              title="PKV und GKV im Rentenalter — was du wissen solltest"
+              shortInfo={
+                <span>
+                  PKV-Versicherte zahlen im Rentenalter einkommensunabhängige Prämien.
+                  GKV-Rentner in der <GlossaryTerm termKey="KVdR">KVdR</GlossaryTerm> zahlen einkommensabhängige Beiträge —
+                  wer die <GlossaryTerm termKey="NeunZehntelRegelung">9/10-Regelung</GlossaryTerm> nicht erfüllt, auf alle Einkünfte.
+                </span>
+              }
+              deepDive="PKV im Rentenalter: Beitrag bleibt stabil und durch Altersrückstellungen sowie den Beitragsentlastungstarif planbar. GKV-Rentner in der KVdR zahlen nur auf die gesetzliche Rente Beiträge (~ca. 18,3 %). Wer die KVdR-Voraussetzung (9/10 der zweiten Berufshälfte in der GKV) nicht erfüllt, ist freiwillig versichert — dann werden alle Einkünfte herangezogen: Rente + Mieteinnahmen + Kapitalerträge. Beispiel: 2.000 € Rente + 1.000 € Mieteinnahmen = ~525 €/Monat statt ~350 € in der KVdR."
+            />
+          )}
         </div>
       </div>
     </div>

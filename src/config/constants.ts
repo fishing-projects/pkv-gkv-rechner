@@ -2,7 +2,7 @@
 
 export const APP_NAME = 'PKV vs. GKV Vergleichsrechner';
 export const APP_VERSION = '1.0.0';
-export const CURRENT_YEAR = 2025;
+export const CURRENT_YEAR = 2026;
 
 /** Projektionszeitraum */
 export const PROJECTION_END_AGE = 90;

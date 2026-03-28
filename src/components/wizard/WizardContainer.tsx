@@ -8,7 +8,7 @@ import { getStepsForModus } from './step-config';
 const Step1PersonalData = React.lazy(() => import('./steps/Step1PersonalData').then(m => ({ default: m.Step1PersonalData })));
 const Step2CareerPlanning = React.lazy(() => import('./steps/Step2CareerPlanning').then(m => ({ default: m.Step2CareerPlanning })));
 const Step3FamilyStatus = React.lazy(() => import('./steps/Step3FamilyStatus').then(m => ({ default: m.Step3FamilyStatus })));
-const Step4FamilyPlanning = React.lazy(() => import('./steps/Step4FamilyPlanning').then(m => ({ default: m.Step4FamilyPlanning })));
+const StepLifeTimeline = React.lazy(() => import('./steps/StepLifeTimeline').then(m => ({ default: m.StepLifeTimeline })));
 const Step5Health = React.lazy(() => import('./steps/Step5Health').then(m => ({ default: m.Step5Health })));
 const Step6Preferences = React.lazy(() => import('./steps/Step6Preferences').then(m => ({ default: m.Step6Preferences })));
 const Step8Scenarios = React.lazy(() => import('./steps/Step8Scenarios').then(m => ({ default: m.Step8Scenarios })));
@@ -22,8 +22,8 @@ const STEP_COMPONENT_MAP: Record<string, React.LazyExoticComponent<React.FC>> = 
   personal_a: Step1PersonalData,
   career: Step2CareerPlanning,
   career_a: Step2CareerPlanning,
+  lifeTimeline: StepLifeTimeline,
   family: Step3FamilyStatus,
-  familyPlanning: Step4FamilyPlanning,
   health: Step5Health,
   health_a: Step5Health,
   preferences: Step6Preferences,

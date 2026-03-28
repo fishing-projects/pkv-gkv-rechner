@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lebensleiste Mockup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        surface: {
+                            100: '#1e293b',
+                            200: '#334155',
+                            300: '#475569',
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .timeline-track {
+            height: 4px;
+            background: linear-gradient(90deg, #14b8a6, #3b82f6);
+            border-radius: 999px;
+            position: relative;
+            box-shadow: 0 0 10px rgba(20, 184, 166, 0.4);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 md:p-10 antialiased overflow-x-hidden">
+    <div class="max-w-6xl w-full glass-panel rounded-3xl p-8 md:p-14 shadow-2xl relative z-10">
+        <!-- Decoration Gradients -->
+        <div class="absolute -top-32 -right-32 w-80 h-80 bg-teal-500 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-80 h-80 bg-blue-600 rounded-full mix-blend-screen filter blur-[100px] opacity-30 pointer-events-none"></div>
+
+        <div class="relative z-20">
+            <header class="mb-14 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-200/50 border border-slate-600/50 mb-6">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                    <span class="text-xs font-semibold tracking-widest uppercase text-slate-300">PKV/GKV Wizard • Konzept 10</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-blue-200 to-indigo-300">
+                    Deine Lebensleiste
+                </h1>
+                <p class="text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                    Lebensereignisse bestimmen deine Finanzplanung. Wähle unten ein Ereignis aus und platziere es per Klick auf deinem persönlichen Zeitstrahl.
+                </p>
+            </header>
+
+            <!-- Events Palette -->
+            <div class="mb-20">
+                <div class="flex flex-wrap justify-center gap-4 md:gap-6" id="event-palette">
+                    <!-- Events will be generated here -->
+                </div>
+                <p class="text-center text-sm text-slate-400 mt-6" id="hint-text">Wähle ein Ereignis aus, um zu beginnen.</p>
+            </div>
+
+            <!-- Timeline -->
+            <div class="relative pt-20 pb-28 px-4 overflow-x-auto scrollbar-hide -mx-4 md:mx-0">
+                <div class="min-w-[900px] relative px-4">
+                    <!-- The Track -->
+                    <div class="timeline-track w-full"></div>
+                    
+                    <!-- Timeline Markers -->
+                    <div class="absolute top-0 left-0 w-full h-full flex justify-between px-4" id="timeline-container">
+                        <!-- Markers will be generated by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex justify-center mt-4">
+                <button class="bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-400 hover:to-blue-500 text-white font-semibold py-4 px-10 rounded-full shadow-lg shadow-teal-500/20 transform transition-all hover:-translate-y-1 hover:shadow-teal-500/40 focus:ring-4 focus:ring-teal-500/50">
+                    Planung übernehmen & berechnen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive JS -->
+    <script>
+        const events = [
+            { id: 'sabbatical', icon: '🌴', label: 'Sabbatical', color: 'from-green-400 to-emerald-600', shadow: 'shadow-green-500/40' },
+            { id: 'heirat', icon: '💍', label: 'Heirat', color: 'from-pink-400 to-rose-600', shadow: 'shadow-rose-500/40' },
+            { id: 'kind', icon: '👶', label: 'Kind', color: 'from-blue-400 to-indigo-600', shadow: 'shadow-blue-500/40' },
+            { id: 'selbst', icon: '🚀', label: 'Gründung', color: 'from-purple-400 to-violet-600', shadow: 'shadow-purple-500/40' },
+            { id: 'teilzeit', icon: '⏱️', label: 'Teilzeit', color: 'from-orange-400 to-amber-600', shadow: 'shadow-orange-500/40' },
+        ];
+
+        let selectedEvent = null;
+
+        // Render Palette
+        const palette = document.getElementById('event-palette');
+        const hintText = document.getElementById('hint-text');
+
+        events.forEach(ev => {
+            const btn = document.createElement('button');
+            btn.className = `group relative flex flex-col items-center justify-center p-5 rounded-2xl bg-surface-200/40 border border-slate-600/50 transition-all duration-300 cursor-pointer w-28 h-32 md:w-32 md:h-36 overflow-hidden`;
+            
+            // Hover background effect
+            const hoverBg = document.createElement('div');
+            hoverBg.className = `absolute inset-0 bg-gradient-to-br ${ev.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`;
+            btn.appendChild(hoverBg);
+
+            // Content
+            const content = document.createElement('div');
+            content.className = 'relative z-10 flex flex-col items-center';
+            content.innerHTML = `
+                <div class="text-4xl md:text-5xl mb-3 transition-transform duration-300 group-hover:scale-110 drop-shadow-md">${ev.icon}</div>
+                <span class="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">${ev.label}</span>
+            `;
+            btn.appendChild(content);
+
+            btn.addEventListener('click', () => {
+                // Deselect all
+                document.querySelectorAll('#event-palette button').forEach(el => {
+                    el.classList.remove('ring-2', 'ring-teal-400', '-translate-y-2', 'bg-surface-200/80', 'shadow-xl', 'shadow-teal-500/20');
+                });
+
+                if (selectedEvent === ev) {
+                    selectedEvent = null;
+                    hintText.innerHTML = 'Wähle ein Ereignis aus, um zu beginnen.';
+                } else {
+                    selectedEvent = ev;
+                    btn.classList.add('ring-2', 'ring-teal-400', '-translate-y-2', 'bg-surface-200/80', 'shadow-xl', 'shadow-teal-500/20');
+                    hintText.innerHTML = `Ereignis <strong>${ev.label}</strong> ausgewählt. Klicke nun auf ein Jahr im Zeitstrahl.`;
+                }
+            });
+            palette.appendChild(btn);
+        });
+
+        // Render Timeline
+        const startAge = 30;
+        const endAge = 67;
+        const totalYears = endAge - startAge;
+        const timelineContainer = document.getElementById('timeline-container');
+
+        // Notification element
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-6 right-6 bg-surface-100 p-4 rounded-xl border border-slate-700 shadow-2xl z-50 transition-all duration-300 transform translate-y-20 opacity-0';
+        document.body.appendChild(toast);
+
+        function showToast(message, type) {
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    ${type === 'success' ? '<span class="text-green-400 text-xl">✨</span>' : 
+                      type === 'warning' ? '<span class="text-yellow-400 text-xl">⚠️</span>' : 
+                      '<span class="text-blue-400 text-xl">ℹ️</span>'}
+                    <span class="text-sm font-medium text-slate-200">${message}</span>
+                </div>
+            `;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        for (let year = startAge; year <= endAge; year++) {
+            const percentage = ((year - startAge) / totalYears) * 100;
+            const isMilestone = year % 5 === 0;
+
+            const markerContainer = document.createElement('div');
+            markerContainer.className = 'absolute top-0 bottom-0 flex flex-col items-center group cursor-pointer z-10';
+            markerContainer.style.left = `calc(${percentage}%)`;
+            markerContainer.style.transform = 'translateX(-50%)';
+            markerContainer.style.width = '30px'; 
+
+            // Timeline Tick
+            const tick = document.createElement('div');
+            tick.className = `w-[2px] ${isMilestone ? 'h-5 bg-slate-300' : 'h-3 bg-slate-500/70'} rounded-full mt-[-2px] transition-all duration-300 group-hover:bg-teal-400 group-hover:h-6 group-hover:shadow-[0_0_10px_rgba(20,184,166,0.8)]`;
+            
+            // Year label
+            const label = document.createElement('div');
+            label.className = `absolute top-8 text-xs font-semibold ${isMilestone ? 'text-slate-300 scale-110' : 'text-slate-500 opacity-0 group-hover:opacity-100'} transition-all duration-300 group-hover:text-teal-300 group-hover:-translate-y-1`;
+            label.innerText = (isMilestone || year === startAge || year === endAge) ? year : '';
+            if(!isMilestone && year !== startAge && year !== endAge) {
+                // Ensure text is there for hover effect, but hidden by default via opacity-0
+                label.innerText = year;
+            }
+
+            // Area for placed events above the timeline
+            const eventStack = document.createElement('div');
+            eventStack.className = 'absolute bottom-8 flex flex-col-reverse gap-2 items-center';
+            
+            markerContainer.appendChild(eventStack);
+            markerContainer.appendChild(tick);
+            markerContainer.appendChild(label);
+
+            markerContainer.addEventListener('click', () => {
+                if (!selectedEvent) {
+                    showToast('Wähle zuerst ein Ereignis aus der Liste oben.', 'warning');
+                    return;
+                }
+
+                // Add event token
+                const token = document.createElement('div');
+                token.className = `w-10 h-10 flex items-center justify-center rounded-full bg-gradient-to-br ${selectedEvent.color} text-white shadow-lg ${selectedEvent.shadow} animate-pop-in cursor-pointer border-2 border-slate-800/50 hover:scale-110 transition-transform z-20 tooltip-trigger relative`;
+                token.innerHTML = `<span class="text-xl drop-shadow-md">${selectedEvent.icon}</span>`;
+                
+                // Tooltip
+                const tooltip = document.createElement('div');
+                tooltip.className = 'absolute -top-10 bg-slate-800 text-xs py-1 px-3 rounded-md opacity-0 pointer-events-none transition-opacity shadow-xl whitespace-nowrap border border-slate-700';
+                tooltip.innerText = `${selectedEvent.label} (Klick zum Löschen)`;
+                tooltip.style.left = '50%';
+                tooltip.style.transform = 'translateX(-50%)';
+                token.appendChild(tooltip);
+
+                token.addEventListener('mouseenter', () => tooltip.classList.replace('opacity-0', 'opacity-100'));
+                token.addEventListener('mouseleave', () => tooltip.classList.replace('opacity-100', 'opacity-0'));
+
+                // Remove on click
+                token.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    token.style.transform = 'scale(0) opacity-0';
+                    setTimeout(() => token.remove(), 300);
+                    showToast(`${selectedEvent.label} in Jahr ${year} entfernt.`, 'info');
+                });
+
+                eventStack.appendChild(token);
+                showToast(`${selectedEvent.label} für Alter ${year} geplant.`, 'success');
+            });
+
+            timelineContainer.appendChild(markerContainer);
+        }
+    </script>
+</body>
+</html>

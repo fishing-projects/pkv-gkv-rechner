@@ -1,5 +1,5 @@
 /**
- * GKV-Parameter Stand 2025
+ * GKV-Parameter Stand 2026
  * Quellen: BMG, TK, Finanztip, GKV-Spitzenverband
  */
 export const GKV_PARAMS = {
@@ -13,14 +13,14 @@ export const GKV_PARAMS = {
   ZUSATZBEITRAG_REAL: 0.029,
 
   /** Beitragsbemessungsgrenze monatlich in EUR */
-  BBG_MONAT: 5512.5,
+  BBG_MONAT: 5812.5,
   /** Beitragsbemessungsgrenze jährlich in EUR */
-  BBG_JAHR: 66150,
+  BBG_JAHR: 69750,
 
   /** Jahresarbeitsentgeltgrenze (allgemein) in EUR */
-  JAEG: 73800,
+  JAEG: 77400,
   /** JAEG (besonders, PKV vor 31.12.2002) */
-  JAEG_BESONDERS: 66150,
+  JAEG_BESONDERS: 69750,
 
   /** Familienversicherung: Einkommensgrenze monatlich */
   FAMILIENVERSICHERUNG_GRENZE: 535,
@@ -29,8 +29,8 @@ export const GKV_PARAMS = {
 
   /** Bezugsgröße monatlich */
   BEZUGSGROESSE_MONAT: 3745,
-  /** Mindestbemessungsgrundlage für freiwillig Versicherte */
-  MINDEST_BEMESSUNGSGRUNDLAGE: 1248.33,
+  /** Mindestbemessungsgrundlage für freiwillig Versicherte (1/3 Bezugsgröße) */
+  MINDEST_BEMESSUNGSGRUNDLAGE: 1323.00,
 
   /** Pflegeversicherung */
   PV_SATZ: 0.036,

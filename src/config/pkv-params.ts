@@ -1,12 +1,15 @@
 /**
- * PKV-Parameter Stand 2025
+ * PKV-Parameter Stand 2026
  * Quellen: PKV-Verband, Finanztip, Stiftung Warentest
  */
 export const PKV_PARAMS = {
-  /** Max. Arbeitgeberzuschuss KV monatlich */
-  AG_ZUSCHUSS_KV_MAX: 471.32,
-  /** Max. Arbeitgeberzuschuss PV monatlich */
-  AG_ZUSCHUSS_PV_MAX: 93.71,
+  /** Max. Arbeitgeberzuschuss KV monatlich (BBG 5.812,50 × 8,55%) */
+  AG_ZUSCHUSS_KV_MAX: 496.97,
+  /** Max. Arbeitgeberzuschuss PV monatlich (BBG 5.812,50 × 1,8%) */
+  AG_ZUSCHUSS_PV_MAX: 104.63,
+
+  /** Private Pflegepflichtversicherung (PPV), monatlicher Richtwert */
+  PPV_DURCHSCHNITT: 64.50,
 
   /** Gesetzlicher Zuschlag für Altersrückstellungen (10%) */
   AR_ZUSCHLAG: 0.10,

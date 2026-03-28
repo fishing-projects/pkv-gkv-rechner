@@ -41,6 +41,7 @@ export function calculatePKVMonthlyPremium(params: PKVPremiumParams): {
   risikozuschlag: number;
   altersrueckstellung: number;
   gesamtPraemie: number;
+  ppv: number;
   ktg: number;
   beZahlung: number;
   beEntlastung: number;
@@ -97,10 +98,13 @@ export function calculatePKVMonthlyPremium(params: PKVPremiumParams): {
   // Zwischensumme
   const bruttoGesamt = mitSteigerung + risikozuschlag + altersrueckstellung;
 
-  // 5. Krankentagegeld (KTG): bis Alter 66
+  // 5. Private Pflegepflichtversicherung (PPV) — einkommensunabhängig, fließt NICHT in AR ein
+  const ppv = PKV_PARAMS.PPV_DURCHSCHNITT;
+
+  // 6. Krankentagegeld (KTG): bis Alter 66
   const ktg = currentAge <= PKV_PARAMS.KTG_BIS_ALTER ? PKV_PARAMS.KTG_MONATLICH : 0;
 
-  // 6. Beitragsentlastungstarif (BE)
+  // 7. Beitragsentlastungstarif (BE)
   let beZahlung = 0;
   let beEntlastung = 0;
   if (beOption !== 'none') {
@@ -112,7 +116,7 @@ export function calculatePKVMonthlyPremium(params: PKVPremiumParams): {
     }
   }
 
-  const gesamtPraemie = Math.max(0, bruttoGesamt + ktg + beZahlung - beEntlastung);
+  const gesamtPraemie = Math.max(0, bruttoGesamt + ppv + ktg + beZahlung - beEntlastung);
 
   return {
     basePraemie: round2(basePraemie),
@@ -120,6 +124,7 @@ export function calculatePKVMonthlyPremium(params: PKVPremiumParams): {
     risikozuschlag: round2(risikozuschlag),
     altersrueckstellung: round2(altersrueckstellung),
     gesamtPraemie: round2(gesamtPraemie),
+    ppv: round2(ppv),
     ktg: round2(ktg),
     beZahlung: round2(beZahlung),
     beEntlastung: round2(beEntlastung),

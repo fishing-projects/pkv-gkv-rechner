@@ -8,6 +8,7 @@ export const de = {
   steps: {
     personalData: 'Persönliche Daten',
     career: 'Karriereplanung',
+    lifeTimeline: 'Lebensleiste',
     familyStatus: 'Familienstand',
     familyPlanning: 'Familienplanung',
     health: 'Gesundheit',
@@ -31,7 +32,6 @@ export const de = {
     weitereKinder: 'Weitere Kinder geplant?',
     gesundheitszustand: 'Aktueller Gesundheitszustand',
     tariffLevel: 'Gewünschte PKV-Tarifstufe',
-    selbstbeteiligung: 'Gewünschte Selbstbeteiligung (EUR/Jahr)',
   },
   tooltips: {
     alter: 'Ihr aktuelles Alter beeinflusst die PKV-Prämie erheblich. Je jünger Sie eintreten, desto günstiger ist der Beitrag.',
@@ -39,7 +39,6 @@ export const de = {
     bruttoJahreseinkommen: 'Angestellte können erst ab einem Bruttojahreseinkommen über 73.800 EUR (JAEG 2025) in die PKV wechseln.',
     familienversicherung: 'In der GKV können Ehepartner und Kinder ohne eigenes Einkommen (unter 535 EUR/Monat) kostenlos mitversichert werden. Diese Möglichkeit gibt es in der PKV nicht.',
     elternzeit: 'Während der Elternzeit sind GKV-Pflichtversicherte beitragsfrei. In der PKV laufen die vollen Beiträge weiter – ohne Arbeitgeberzuschuss.',
-    selbstbeteiligung: 'Eine höhere Selbstbeteiligung senkt den monatlichen PKV-Beitrag. Beachten Sie: Bei Angestellten kann der steuerliche Nachteil den Vorteil aufwiegen.',
     altersrueckstellungen: 'PKV-Versicherte zahlen zwischen 21 und 60 Jahren einen 10%-Zuschlag auf ihre Prämie, der als Rücklage für höhere Kosten im Alter dient.',
     pvKinderrabatt: 'Ab dem 2. Kind unter 25 Jahren reduziert sich der Pflegeversicherungsbeitrag um je 0,25 Prozentpunkte (max. 4 Kinder).',
   },
